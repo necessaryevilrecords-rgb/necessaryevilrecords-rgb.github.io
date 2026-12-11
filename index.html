@@ -1127,5 +1127,9 @@
   }
 })();
 </script>
+<script>
+(function(){var started=false;function go(){if(started)return;started=true;var b=document.getElementById("btn-play");if(b)b.click();}
+window.addEventListener("pointerdown",go,{once:true});window.addEventListener("keydown",go,{once:true});window.addEventListener("touchstart",go,{once:true,passive:true});})();
+</script>
 </body>
 </html>
