@@ -1059,7 +1059,21 @@
     paintProgress();
     var tracks = ARTISTS[currentArtist].tracks;
     if (currentIndex < tracks.length - 1) playTrack(currentIndex + 1);
-    else setState("■ Preview ended — pick another track", false);
+    else {
+      var order = ["marluxia", "poorme", "kid", "scout"];
+      var next = order[(order.indexOf(currentArtist) + 1) % order.length];
+      currentArtist = next;
+      currentIndex = 0;
+      document.querySelectorAll(".chip").forEach(function(c) {
+        c.setAttribute("aria-pressed", c.getAttribute("data-artist") === next ? "true" : "false");
+      });
+      renderTracks(next);
+      openArtist.href = "https://open.spotify.com/artist/" + ARTISTS[next].id;
+      openArtist.textContent = "Open " + ARTISTS[next].name + " on Spotify ↗";
+      loadCurrent();
+      audio.currentTime = 0;
+      startAudio();
+    }
   });
   audio.addEventListener("error", function() {
     if (audio.getAttribute("src"))
