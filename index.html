@@ -1055,25 +1055,34 @@
   audio.addEventListener("waiting", function() { setState("▶ Loading…", false); });
   audio.addEventListener("timeupdate", paintProgress);
   audio.addEventListener("loadedmetadata", paintProgress);
+  var shuffleBag = [];
+  function refillBag() {
+    shuffleBag = [];
+    Object.keys(ARTISTS).forEach(function(k) {
+      ARTISTS[k].tracks.forEach(function(_, i) {
+        if (!(k === currentArtist && i === currentIndex)) shuffleBag.push([k, i]);
+      });
+    });
+    for (var i = shuffleBag.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = shuffleBag[i]; shuffleBag[i] = shuffleBag[j]; shuffleBag[j] = tmp;
+    }
+  }
   audio.addEventListener("ended", function() {
     paintProgress();
-    var tracks = ARTISTS[currentArtist].tracks;
-    if (currentIndex < tracks.length - 1) playTrack(currentIndex + 1);
-    else {
-      var order = ["marluxia", "poorme", "kid", "scout"];
-      var next = order[(order.indexOf(currentArtist) + 1) % order.length];
-      currentArtist = next;
-      currentIndex = 0;
-      document.querySelectorAll(".chip").forEach(function(c) {
-        c.setAttribute("aria-pressed", c.getAttribute("data-artist") === next ? "true" : "false");
-      });
-      renderTracks(next);
-      openArtist.href = "https://open.spotify.com/artist/" + ARTISTS[next].id;
-      openArtist.textContent = "Open " + ARTISTS[next].name + " on Spotify ↗";
-      loadCurrent();
-      audio.currentTime = 0;
-      startAudio();
-    }
+    if (!shuffleBag.length) refillBag();
+    var pick = shuffleBag.pop();
+    currentArtist = pick[0];
+    currentIndex = pick[1];
+    document.querySelectorAll(".chip").forEach(function(c) {
+      c.setAttribute("aria-pressed", c.getAttribute("data-artist") === currentArtist ? "true" : "false");
+    });
+    renderTracks(currentArtist);
+    openArtist.href = "https://open.spotify.com/artist/" + ARTISTS[currentArtist].id;
+    openArtist.textContent = "Open " + ARTISTS[currentArtist].name + " on Spotify ↗";
+    loadCurrent();
+    audio.currentTime = 0;
+    startAudio();
   });
   audio.addEventListener("error", function() {
     if (audio.getAttribute("src"))
@@ -1098,7 +1107,15 @@
       setState("■ Ready — pick a track", false);
     });
   });
-  renderTracks("marluxia");
+  var startKeys = Object.keys(ARTISTS);
+  currentArtist = startKeys[Math.floor(Math.random() * startKeys.length)];
+  currentIndex = Math.floor(Math.random() * ARTISTS[currentArtist].tracks.length);
+  document.querySelectorAll(".chip").forEach(function(c) {
+    c.setAttribute("aria-pressed", c.getAttribute("data-artist") === currentArtist ? "true" : "false");
+  });
+  renderTracks(currentArtist);
+  openArtist.href = "https://open.spotify.com/artist/" + ARTISTS[currentArtist].id;
+  openArtist.textContent = "Open " + ARTISTS[currentArtist].name + " on Spotify ↗";
   loadCurrent();
   setState("■ Ready — pick a track", false);
   /* ---- Label loop: Seth's clip, constant muted autoplay loop. The
