@@ -610,6 +610,57 @@
     .artist:hover .photo img{transform:none}
     .artist:hover .arrow{transform:none}
   }
+  /* phones: compact pass — smaller boxes, pics top-aligned beside name */
+  @media (max-width:768px){
+    .wrap{padding-top:12px}
+    .panel{margin-bottom:14px; box-shadow:4px 4px 0 rgba(0,0,0,.65)}
+    .panel-head{padding:7px 10px}
+    .panel-head h2{font-size:21px}
+    .panel-body{padding:12px 10px 14px}
+    .roster{gap:10px}
+    .artist{grid-template-columns:76px minmax(0,1fr); gap:10px; align-items:start; padding:10px}
+    .artist .photo{width:76px; height:76px; align-self:start; margin-top:2px}
+    .artist .photo img{object-position:center top}
+    .artist .slot{font-size:16px}
+    .artist h3{font-size:27px; margin:0 0 2px}
+    .artist p{font-size:13.5px; line-height:1.45}
+    .artist .links{gap:5px; margin-top:8px}
+    .artist .links a{min-height:40px; padding:6px 9px; font-size:16px}
+    #spec{height:22px}
+    .artist-chips{gap:5px; margin-bottom:10px}
+    .chip{flex:1 1 30%; min-height:42px; padding:6px 4px; font-size:14px}
+    .now{gap:10px; margin-bottom:10px}
+    .now-photo{width:50px; height:50px}
+    .now-text small{font-size:15px}
+    .now-text strong{font-size:25px}
+    .now-artist{font-size:16px; margin-top:0}
+    .tracks{margin-bottom:10px}
+    .track{min-height:50px; padding:7px 9px}
+    .track .t{font-size:14.5px}
+    .track-open{min-width:50px; min-height:50px; font-size:15px}
+    .player-controls{gap:6px; margin-bottom:10px}
+    .pbtn{min-height:48px; font-size:16px; padding:8px 3px}
+    .deck{padding:10px 10px 6px}
+    .deck-top{font-size:16px}
+    .seek{height:38px}
+    .player-foot{gap:10px; margin-top:12px}
+    .player-foot p{font-size:13px}
+    .player-foot .btn{min-height:48px; font-size:16px}
+    .service{padding:12px}
+    .service h3{font-size:19px}
+    .service p{font-size:13.5px}
+    .social{min-height:60px; padding:10px 12px}
+    .top8{gap:8px}
+    .top8 .cell{padding:7px 6px 9px}
+    .contact-band{padding:14px 10px}
+    .presave-row{padding:10px 12px}
+  }
+  @media (max-width:430px){
+    .artist{grid-template-columns:70px minmax(0,1fr)}
+    .artist .photo{width:70px; height:70px}
+    .artist h3{font-size:25px}
+    .chip{font-size:13.5px}
+  }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
