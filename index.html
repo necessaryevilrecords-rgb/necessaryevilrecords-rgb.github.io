@@ -1037,6 +1037,7 @@
       return;
     }
     currentIndex = i;
+    shuffleBag = []; /* manual pick: rebuild queue around this track */
     audio.pause();
     loadCurrent();
     audio.currentTime = 0;
@@ -1082,17 +1083,39 @@
   audio.addEventListener("timeupdate", paintProgress);
   audio.addEventListener("loadedmetadata", paintProgress);
   var shuffleBag = [];
-  function refillBag() {
-    shuffleBag = [];
-    Object.keys(ARTISTS).forEach(function(k) {
-      ARTISTS[k].tracks.forEach(function(_, i) {
-        if (!(k === currentArtist && i === currentIndex)) shuffleBag.push([k, i]);
-      });
-    });
-    for (var i = shuffleBag.length - 1; i > 0; i--) {
+  function shuffled(list) {
+    for (var i = list.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
-      var tmp = shuffleBag[i]; shuffleBag[i] = shuffleBag[j]; shuffleBag[j] = tmp;
+      var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
     }
+    return list;
+  }
+  /* Shuffle queue spans EVERY artist: one full cycle holds every track
+     (minus the one playing), dealt in shuffled rounds — one track per
+     artist per round — so playback rotates through the whole roster and
+     no artist ever plays twice in a row, including the jump from the
+     current track, round boundaries, and cycle refills. */
+  function refillBag() {
+    var pools = {};
+    Object.keys(ARTISTS).forEach(function(k) {
+      pools[k] = shuffled(ARTISTS[k].tracks.map(function(_, i) { return i; })
+        .filter(function(i) { return !(k === currentArtist && i === currentIndex); }));
+    });
+    var sequence = [], lastArtist = currentArtist;
+    var remaining = Object.keys(pools).reduce(function(n, k) { return n + pools[k].length; }, 0);
+    while (remaining > 0) {
+      var round = shuffled(Object.keys(pools).filter(function(k) { return pools[k].length; }));
+      if (round.length > 1 && round[0] === lastArtist) {
+        var tmp = round[0]; round[0] = round[1]; round[1] = tmp;
+      }
+      round.forEach(function(k) {
+        sequence.push([k, pools[k].pop()]);
+        lastArtist = k;
+        remaining--;
+      });
+    }
+    /* "ended" pops from the end, so store the queue reversed. */
+    shuffleBag = sequence.reverse();
   }
   audio.addEventListener("ended", function() {
     paintProgress();
@@ -1121,6 +1144,7 @@
       audio.pause();
       currentArtist = key;
       currentIndex = 0;
+      shuffleBag = []; /* manual pick: rebuild queue around this track */
       document.querySelectorAll(".chip").forEach(function(c) {
         c.setAttribute("aria-pressed", c === chip ? "true" : "false");
       });
@@ -1204,6 +1228,7 @@
   openArtist.href = "https://open.spotify.com/artist/" + ARTISTS[currentArtist].id;
   openArtist.textContent = "Open " + ARTISTS[currentArtist].name + " on Spotify ↗";
   loadCurrent();
+  refillBag(); /* all-artist interleaved queue ready from first tap */
   setState("■ Ready — pick a track", false);
   /* ---- Label loop: Seth's clip, constant muted autoplay loop. The
      autoplay attribute starts it; play() retries cover phone webviews
