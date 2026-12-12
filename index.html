@@ -595,7 +595,7 @@
           <div>
             <span class="slot">Roster · 02</span>
             <h3><a href="https://open.spotify.com/artist/0M2RT9sqCsHqWw8efe7lK4" target="_blank" rel="noopener">poorME</a></h3>
-            <p>Belfast-based alternative artist writing to make you feel something — raw, unfiltered emotion, nothing held back.</p>
+            <p>poorME makes music for the feelings you can't put into words, hanging out somewhere in the shade between melancholy, nostalgia, and being wide open. He's not chasing one specific feeling, just trying to leave something real behind when the song ends.</p>
             <div class="links">
               <a class="main" href="https://open.spotify.com/artist/0M2RT9sqCsHqWw8efe7lK4" target="_blank" rel="noopener">Spotify ↗</a>
               <a href="https://www.facebook.com/poorwhopoorME" target="_blank" rel="noopener">Facebook</a>
@@ -1226,17 +1226,28 @@
     window.addEventListener("resize",function(){ draw(); });
     draw();
   })();
-  var startKeys = Object.keys(ARTISTS);
-  currentArtist = startKeys[Math.floor(Math.random() * startKeys.length)];
-  currentIndex = Math.floor(Math.random() * ARTISTS[currentArtist].tracks.length);
-  document.querySelectorAll(".chip").forEach(function(c) {
-    c.setAttribute("aria-pressed", c.getAttribute("data-artist") === currentArtist ? "true" : "false");
-  });
-  renderTracks(currentArtist);
-  setOpenArtist(currentArtist);
-  loadCurrent();
-  refillBag(); /* all-artist interleaved queue ready from first tap */
-  setState("■ Ready — pick a track", false);
+  /* Random start, re-rolled on first tap (see script at end of page):
+     a restored/cached page must never replay the same opener, and the
+     opener never repeats the previous visit's artist. */
+  function pickRandomStart() {
+    var keys = Object.keys(ARTISTS), last = null;
+    try { last = sessionStorage.getItem("ner-last-start-artist"); } catch (e) {}
+    var pool = keys.filter(function(k) { return k !== last; });
+    if (!pool.length) pool = keys;
+    currentArtist = pool[Math.floor(Math.random() * pool.length)];
+    currentIndex = Math.floor(Math.random() * ARTISTS[currentArtist].tracks.length);
+    try { sessionStorage.setItem("ner-last-start-artist", currentArtist); } catch (e) {}
+    document.querySelectorAll(".chip").forEach(function(c) {
+      c.setAttribute("aria-pressed", c.getAttribute("data-artist") === currentArtist ? "true" : "false");
+    });
+    renderTracks(currentArtist);
+    setOpenArtist(currentArtist);
+    loadCurrent();
+    refillBag(); /* all-artist interleaved queue ready from first tap */
+    setState("■ Ready — pick a track", false);
+  }
+  window.nerShuffleStart = pickRandomStart;
+  pickRandomStart();
   /* ---- Label loop: Seth's clip, constant muted autoplay loop. The
      autoplay attribute starts it; play() retries cover phone webviews
      that hold off until the box scrolls into view. It rests while
@@ -1328,8 +1339,9 @@
 })();
 </script>
 <script>
-(function(){var started=false;function go(){if(started)return;started=true;var b=document.getElementById("btn-play");if(b)b.click();}
-window.addEventListener("pointerdown",go,{once:true});window.addEventListener("keydown",go,{once:true});window.addEventListener("touchstart",go,{once:true,passive:true});})();
+(function(){var started=false;function go(e){if(started)return;started=true;var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,.chip,.pbtn,.seek,a,button");if(!manual&&window.nerShuffleStart)window.nerShuffleStart();var b=document.getElementById("btn-play");if(b&&!manual)b.click();}
+window.addEventListener("pointerdown",go);window.addEventListener("keydown",go);window.addEventListener("touchstart",go,{passive:true});
+window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(window.nerShuffleStart)window.nerShuffleStart();}});})();
 </script>
 </body>
 </html>
