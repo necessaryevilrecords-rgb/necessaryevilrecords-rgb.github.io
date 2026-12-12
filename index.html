@@ -661,6 +661,19 @@
     .artist h3{font-size:25px}
     .chip{font-size:13.5px}
   }
+
+  /* phones: roster accordion — collapsed pic+name, tap expands bio+links */
+  @media (max-width:768px){
+    .artist{position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent}
+    .artist::after{content:"\2304"; position:absolute; top:8px; right:12px;
+      font-family:"VT323",monospace; font-size:22px; line-height:1; color:var(--c);
+      transition:transform .2s ease; pointer-events:none}
+    .artist.open::after{transform:rotate(180deg)}
+    .artist:not(.open) p,.artist:not(.open) .links{display:none}
+    .artist.open p,.artist.open .links{animation:artistIn .22s ease}
+    .artist h3{padding-right:26px}
+  }
+  @keyframes artistIn{from{opacity:0; transform:translateY(-3px)} to{opacity:1; transform:none}}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
@@ -1505,6 +1518,43 @@
 (function(){var started=false;function go(e){if(started)return;started=true;var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,.chip,.pbtn,.seek,a,button");if(!manual&&window.nerShuffleStart)window.nerShuffleStart();var b=document.getElementById("btn-play");if(b&&!manual)b.click();}
 window.addEventListener("pointerdown",go);window.addEventListener("keydown",go);window.addEventListener("touchstart",go,{passive:true});
 window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(window.nerShuffleStart)window.nerShuffleStart();}});})();
+</script>
+
+<script>
+(function(){
+  var mq=window.matchMedia("(max-width:768px)");
+  var cards=[].slice.call(document.querySelectorAll(".roster .artist"));
+  function sync(){
+    cards.forEach(function(c){
+      if(mq.matches){c.setAttribute("tabindex","0");c.setAttribute("role","button");
+        c.setAttribute("aria-expanded",c.classList.contains("open")?"true":"false");}
+      else{c.removeAttribute("tabindex");c.removeAttribute("role");c.removeAttribute("aria-expanded");}
+    });
+  }
+  function toggle(c){c.classList.toggle("open");sync();}
+  cards.forEach(function(c){
+    c.addEventListener("click",function(e){
+      if(!mq.matches)return;
+      var link=e.target.closest?e.target.closest("a"):null;
+      /* links inside expanded box stay clickable; photo/name toggle instead of navigating */
+      if(link && c.classList.contains("open") && !link.classList.contains("photo") && !link.closest("h3"))return;
+      if(link)e.preventDefault();
+      toggle(c);
+    });
+    c.addEventListener("keydown",function(e){
+      if(!mq.matches||e.target!==c)return;
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(c);}
+    });
+  });
+  /* card tap expands only — don't let it trigger first-tap shuffle autoplay */
+  ["pointerdown","touchstart"].forEach(function(ev){
+    window.addEventListener(ev,function(e){
+      if(mq.matches&&e.target.closest&&e.target.closest(".roster .artist"))e.stopPropagation();
+    },{capture:true,passive:true});
+  });
+  if(mq.addEventListener)mq.addEventListener("change",sync);
+  sync();
+})();
 </script>
 </body>
 </html>
