@@ -340,11 +340,13 @@
 
 
   /* ---------- newest music videos: CRT (static thumbs, click out) ---------- */
-  /* CRT fills the whole panel edge-to-edge, like it is sitting in the box;
-     antennas rise from the cabinet top and overlap the panel heading. */
-  #music-videos{overflow:visible; margin-top:60px}
-  #music-videos .panel-head{position:relative; z-index:1}
-  #music-videos .panel-body{padding:0}
+  /* No outer box: section is transparent, CRT sits directly on the site
+     background/sparks; antennas rise from the cabinet and overlap heading. */
+  #music-videos{overflow:visible; margin-top:60px; background:transparent;
+    border:0; box-shadow:none}
+  #music-videos .panel-head{position:relative; z-index:1; background:transparent;
+    border:0; box-shadow:none; padding-left:2px; padding-right:2px}
+  #music-videos .panel-body{padding:0; background:transparent; border:0; box-shadow:none}
   .mv-carousel{position:relative; max-width:100%}
   /* Arrows are just scroll controls: visually tiny blue chips floating over
      the screen edges, with a full 44px tap target around them. */
@@ -355,7 +357,7 @@
     touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:color .15s}
   .mv-arrow::before{content:""; position:absolute; inset:8px; z-index:-1;
     background:rgba(5,10,18,.78); border:1px solid rgba(141,184,222,.85);
-    box-shadow:2px 2px 0 var(--blue); transition:background .15s}
+    box-shadow:none; transition:background .15s}
   #mv-prev{left:6px}
   #mv-next{right:6px}
   .mv-arrow:hover,.mv-arrow:active{color:#000}
@@ -363,9 +365,9 @@
   .mv-stage{min-width:0}
   .mv-slide{display:none; min-width:0}
   .mv-slide.active{display:block}
-  /* CRT cabinet: dark worn plastic, flush with the panel on every side */
+  /* CRT cabinet: dark worn plastic, sitting clean on transparent section */
   .mv-card{position:relative; z-index:2; display:block; min-width:0; text-decoration:none; color:var(--chrome);
-    padding:10px 10px 0; border:0; border-radius:0;
+    padding:10px 10px 0; border:0; border-radius:18px 18px 0 0;
     background:
       radial-gradient(ellipse 46% 90px at 50% 0%, rgba(141,184,222,.14), transparent 70%),
       linear-gradient(180deg,#2b3646 0%,#161f2b 46%,#090e15 100%);
@@ -464,7 +466,7 @@
      Pressing next/prev ejects the tape and loads it back in, label first. */
   .mv-vcr{position:relative; z-index:2; display:grid; align-items:center; gap:14px;
     grid-template-columns:minmax(160px,1fr) minmax(250px,1.7fr) 70px;
-    padding:12px 16px 14px; border-top:2px solid #02050a;
+    padding:12px 16px 14px; border-top:2px solid #02050a; border-radius:0 0 18px 18px;
     background:linear-gradient(180deg,#263242 0%,#121a26 52%,#070b11 100%);
     box-shadow:inset 0 1px 0 rgba(217,230,242,.24), inset 0 -16px 26px rgba(0,0,0,.62),
       inset 14px 0 24px rgba(0,0,0,.40), inset -14px 0 24px rgba(0,0,0,.40)}
