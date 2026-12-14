@@ -338,6 +338,57 @@
     text-decoration:none; padding:10px 4px; transition:transform .16s}
   .artist:hover .arrow{transform:translateX(5px)}
 
+
+  /* ---------- newest music videos (static thumbs, click out) ---------- */
+  .mv-carousel{display:grid; grid-template-columns:56px minmax(0,1fr) 56px;
+    align-items:center; gap:12px; max-width:100%}
+  .mv-arrow{width:56px; min-height:72px; padding:0; display:grid; place-items:center;
+    font-family:"Anton",Impact,sans-serif; font-size:34px; line-height:1;
+    color:var(--pale); background:rgba(61,111,158,.22); border:2px solid var(--ice);
+    box-shadow:4px 4px 0 var(--blue); touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; transition:all .15s}
+  .mv-arrow:hover,.mv-arrow:active{background:var(--ice); color:#000;
+    transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--blue)}
+  .mv-stage{min-width:0}
+  .mv-slide{display:none; min-width:0}
+  .mv-slide.active{display:block}
+  .mv-card{display:block; min-width:0; text-decoration:none; color:var(--chrome);
+    border:1px solid var(--line); background:#000; transition:all .16s}
+  .mv-card:hover{border-color:var(--ice); box-shadow:7px 7px 0 rgba(61,111,158,.45)}
+  .mv-thumb{position:relative; aspect-ratio:16/9; overflow:hidden; display:grid;
+    place-items:center; text-align:center; padding:18px;
+    background:radial-gradient(ellipse 70% 60% at 50% 42%, rgba(96,144,190,.28), transparent 68%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 2px, transparent 2px 4px),
+      linear-gradient(180deg,#101c29,#020407)}
+  .mv-play{width:72px; height:72px; display:grid; place-items:center; margin:0 auto 12px;
+    font-size:30px; color:#000; background:var(--pale); border:2px solid #000;
+    box-shadow:5px 5px 0 var(--blue)}
+  .mv-thumb-title{display:block; font-family:"Anton",Impact,sans-serif; font-weight:400;
+    font-size:clamp(24px,5vw,40px); letter-spacing:.05em; text-transform:uppercase;
+    line-height:1.05; color:#fff; text-shadow:2px 2px 0 rgba(61,111,158,.65);
+    overflow-wrap:break-word}
+  .mv-thumb-sub{display:block; margin-top:7px; font-family:"VT323",monospace; font-size:19px;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--ice)}
+  .mv-meta{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:6px 14px; padding:12px 16px; border-top:1px solid var(--line)}
+  .mv-meta b{font-family:"Anton",Impact,sans-serif; font-weight:400; font-size:20px;
+    letter-spacing:.05em; text-transform:uppercase; color:#fff; overflow-wrap:break-word}
+  .mv-meta span{font-family:"VT323",monospace; font-size:18px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--dim)}
+  .mv-count{margin:12px 0 0; text-align:center; font-family:"VT323",monospace; font-size:18px;
+    letter-spacing:.18em; color:var(--dim)}
+  @media (max-width:768px){
+    .mv-carousel{grid-template-columns:48px minmax(0,1fr) 48px; gap:8px}
+    .mv-arrow{width:48px; min-height:64px; font-size:28px; box-shadow:3px 3px 0 var(--blue)}
+    .mv-play{width:56px; height:56px; font-size:24px; margin-bottom:9px}
+    .mv-meta{padding:10px 12px}
+  }
+  @media (max-width:430px){
+    .mv-carousel{grid-template-columns:44px minmax(0,1fr) 44px; gap:6px}
+    .mv-arrow{width:44px; min-height:56px; font-size:25px}
+    .mv-thumb{padding:12px 8px}
+  }
+
   /* ---------- player ---------- */
   .now{display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:16px}
   .now-photo{width:72px; height:72px; flex:none; object-fit:cover; display:block;
@@ -848,6 +899,36 @@
           <a class="arrow" href="https://open.spotify.com/artist/6vqJ2hmr7pq792qOQtOVRe" target="_blank" rel="noopener" aria-label="Scout on Spotify">→</a>
         </article>
       </div>
+    </div>
+  </section>
+
+
+  <!-- ============ NEWEST MUSIC VIDEOS ============ -->
+  <!-- Static thumbnails only: no YouTube embed/pull. To add a video, copy a
+       .mv-slide, swap the thumbnail/title, and set the card href to the
+       YouTube (or other) watch URL. Arrows cycle through the slides. -->
+  <section class="panel reveal" id="music-videos" aria-labelledby="music-videos-h">
+    <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2><span class="tag">Watch</span></div>
+    <div class="panel-body">
+      <div class="mv-carousel">
+        <button type="button" class="mv-arrow" id="mv-prev" aria-label="Previous music video">&#8592;</button>
+        <div class="mv-stage" id="mv-stage">
+          <div class="mv-slide active">
+            <a class="mv-card" href="#" target="_blank" rel="noopener" aria-label="Newest music video — coming soon">
+              <span class="mv-thumb">
+                <span>
+                  <span class="mv-play" aria-hidden="true">&#9654;</span>
+                  <span class="mv-thumb-title">Coming Soon</span>
+                  <span class="mv-thumb-sub">Necessary Evil Records</span>
+                </span>
+              </span>
+              <span class="mv-meta"><b>Newest Music Video</b><span>Coming soon &#8599;</span></span>
+            </a>
+          </div>
+        </div>
+        <button type="button" class="mv-arrow" id="mv-next" aria-label="Next music video">&#8594;</button>
+      </div>
+      <p class="mv-count" id="mv-count" aria-live="polite">1 / 1</p>
     </div>
   </section>
 
@@ -1557,6 +1638,33 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
   });
   if(mq.addEventListener)mq.addEventListener("change",sync);
   sync();
+})();
+</script>
+
+<script>
+(function(){
+  /* Newest Music Videos carousel: arrows cycle .mv-slide cards.
+     Placeholder cards (href="#") stay put instead of jumping to the top;
+     real cards click straight out to their watch URL. */
+  var stage=document.getElementById("mv-stage");
+  if(!stage)return;
+  var slides=[].slice.call(stage.querySelectorAll(".mv-slide"));
+  var count=document.getElementById("mv-count");
+  var i=0;
+  function show(n){
+    if(!slides.length)return;
+    i=((n%slides.length)+slides.length)%slides.length;
+    slides.forEach(function(s,k){s.classList.toggle("active",k===i);});
+    if(count)count.textContent=(i+1)+" / "+slides.length;
+  }
+  var prev=document.getElementById("mv-prev"), next=document.getElementById("mv-next");
+  if(prev)prev.addEventListener("click",function(){show(i-1);});
+  if(next)next.addEventListener("click",function(){show(i+1);});
+  stage.addEventListener("click",function(e){
+    var card=e.target.closest?e.target.closest(".mv-card"):null;
+    if(card&&card.getAttribute("href")==="#")e.preventDefault();
+  });
+  show(0);
 })();
 </script>
 </body>
