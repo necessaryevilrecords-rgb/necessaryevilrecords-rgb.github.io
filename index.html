@@ -348,7 +348,7 @@
   .mv-carousel{position:relative; max-width:100%}
   /* Arrows are just scroll controls: visually tiny blue chips floating over
      the screen edges, with a full 44px tap target around them. */
-  .mv-arrow{position:absolute; top:44%; z-index:6; width:44px; height:44px; min-height:44px;
+  .mv-arrow{position:absolute; top:38%; z-index:6; width:44px; height:44px; min-height:44px;
     padding:0; display:grid; place-items:center; transform:translateY(-50%);
     font-family:"Anton",Impact,sans-serif; font-size:14px; line-height:1;
     color:var(--pale); background:transparent; border:0; box-shadow:none;
@@ -365,10 +365,10 @@
   .mv-slide.active{display:block}
   /* CRT cabinet: dark worn plastic, flush with the panel on every side */
   .mv-card{position:relative; z-index:2; display:block; min-width:0; text-decoration:none; color:var(--chrome);
-    padding:14px 14px 0; border:0; border-radius:0;
+    padding:10px 10px 0; border:0; border-radius:0;
     background:
       radial-gradient(ellipse 46% 90px at 50% 0%, rgba(141,184,222,.14), transparent 70%),
-      linear-gradient(180deg,#1c2634 0%,#0d141e 46%,#05080d 100%);
+      linear-gradient(180deg,#2b3646 0%,#161f2b 46%,#090e15 100%);
     box-shadow:inset 0 1px 0 rgba(217,230,242,.28), inset 0 -18px 30px rgba(0,0,0,.66),
       inset 14px 0 26px rgba(0,0,0,.42), inset -14px 0 26px rgba(0,0,0,.42);
     transition:box-shadow .16s}
@@ -383,9 +383,9 @@
       inset 14px 0 26px rgba(0,0,0,.42), inset -14px 0 26px rgba(0,0,0,.42),
       inset 0 0 44px rgba(96,144,190,.20)}
   /* Curved CRT screen filling the cabinet: glow + vignette */
-  .mv-thumb{position:relative; isolation:isolate; aspect-ratio:16/8.4; overflow:hidden;
+  .mv-thumb{position:relative; isolation:isolate; aspect-ratio:16/9; overflow:hidden;
     display:grid; place-items:center; text-align:center; padding:18px;
-    border-radius:20px/26px; border:2px solid #02050a;
+    border-radius:14px/18px; border:2px solid #02050a;
     background:radial-gradient(ellipse 72% 62% at 50% 44%, rgba(141,184,222,.18), transparent 74%),
       linear-gradient(180deg,#101c29,#03070d 82%);
     box-shadow:inset 0 0 0 1px rgba(141,184,222,.20), inset 0 0 38px rgba(0,0,0,.88),
@@ -457,10 +457,67 @@
     border:2px solid #05080d; box-shadow:inset 0 2px 3px rgba(255,255,255,.28), 0 2px 5px rgba(0,0,0,.7)}
   .mv-meta>span:last-child{font-family:"VT323",monospace; font-size:17px; letter-spacing:.1em;
     text-transform:uppercase; color:var(--dim)}
-  .mv-count{position:absolute; right:16px; bottom:11px; z-index:6; margin:0; pointer-events:none;
+  .mv-count{position:absolute; right:16px; bottom:106px; z-index:6; margin:0; pointer-events:none;
     font-family:"VT323",monospace; font-size:16px; letter-spacing:.16em; color:var(--dim)}
+
+  /* 90s TV/VCR combo deck under the screen: tape bay + label display.
+     Pressing next/prev ejects the tape and loads it back in, label first. */
+  .mv-vcr{position:relative; z-index:2; display:grid; align-items:center; gap:14px;
+    grid-template-columns:minmax(160px,1fr) minmax(250px,1.7fr) 70px;
+    padding:12px 16px 14px; border-top:2px solid #02050a;
+    background:linear-gradient(180deg,#263242 0%,#121a26 52%,#070b11 100%);
+    box-shadow:inset 0 1px 0 rgba(217,230,242,.24), inset 0 -16px 26px rgba(0,0,0,.62),
+      inset 14px 0 24px rgba(0,0,0,.40), inset -14px 0 24px rgba(0,0,0,.40)}
+  .mv-vcr-display{min-width:0; padding:8px 12px 6px; background:#02070c;
+    border:1px solid #2b3d52; box-shadow:inset 0 0 14px rgba(0,0,0,.9), inset 0 0 4px rgba(141,184,222,.35);
+    font-family:"VT323",monospace; font-size:19px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ice); text-shadow:0 0 10px rgba(141,184,222,.85);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .mv-vcr-display::before{content:"TAPE \25B8 "; color:var(--dim); text-shadow:none}
+  .mv-tape-bay{position:relative; height:66px; overflow:hidden; background:#04070c;
+    border:1px solid #02050a; border-radius:6px;
+    box-shadow:inset 0 10px 18px rgba(0,0,0,.92), inset 0 -6px 12px rgba(0,0,0,.8),
+      inset 0 0 0 1px rgba(141,184,222,.12)}
+  .mv-tape-bay::before{content:""; position:absolute; left:4%; right:4%; top:0; height:7px; z-index:3;
+    background:linear-gradient(180deg,#000,rgba(0,0,0,.25)); border-bottom:1px solid rgba(141,184,222,.28)}
+  .mv-tape{position:absolute; left:7%; right:7%; top:8px; height:52px; border-radius:6px;
+    background:linear-gradient(180deg,#232f40,#101722 58%,#090e15);
+    border:1px solid #33465e;
+    box-shadow:0 4px 10px rgba(0,0,0,.75), inset 0 1px 0 rgba(217,230,242,.25)}
+  .mv-tape-sticker{position:absolute; left:11%; right:11%; top:6px; height:23px; padding:1px 8px;
+    display:block; transform:rotate(-.4deg); border-radius:2px;
+    background:repeating-linear-gradient(180deg,#e8eef4 0 7px,#d3dde7 7px 8px);
+    color:#14202e; font-family:"VT323",monospace; font-size:17px; letter-spacing:.05em;
+    text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    box-shadow:0 1px 3px rgba(0,0,0,.55)}
+  .mv-tape .reel{position:absolute; bottom:5px; width:17px; height:17px; border-radius:50%;
+    background:conic-gradient(#d9e6f2 0 12%,#2b3d52 12% 30%,#d9e6f2 30% 42%,#2b3d52 42% 60%,#d9e6f2 60% 72%,#2b3d52 72% 90%,#d9e6f2 90%);
+    border:2px solid #05080d; box-shadow:inset 0 0 0 3px #101722}
+  .mv-tape .reel.l{left:17%}
+  .mv-tape .reel.r{right:17%}
+  .mv-vcr.loading .mv-tape{animation:mv-tape-in .9s cubic-bezier(.22,.9,.3,1) both}
+  .mv-vcr.loading .reel{animation:mv-reel .45s linear 2}
+  @keyframes mv-tape-in{
+    0%{transform:translateY(40px) scale(.985); opacity:.35}
+    28%{transform:translateY(36px) scale(.985); opacity:1}
+    68%{transform:translateY(-7px)}
+    84%{transform:translateY(3px)}
+    100%{transform:translateY(0)}}
+  @keyframes mv-reel{to{transform:rotate(360deg)}}
+  .mv-vcr-side{display:flex; flex-direction:column; align-items:center; gap:5px;
+    font-family:"Anton",Impact,sans-serif; font-size:16px; letter-spacing:.18em; color:var(--dim)}
+  .mv-rec{width:9px; height:9px; border-radius:50%; background:#5a1d24;
+    box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
+  .mv-vcr.loading .mv-rec{background:#ff3b4e; box-shadow:0 0 11px #ff3b4e}
+  @media (max-width:768px){
+    .mv-vcr{grid-template-columns:minmax(0,1fr) 54px; gap:9px 12px; padding:10px 12px 12px}
+    .mv-vcr-display{grid-column:1; font-size:17px}
+    .mv-vcr-side{grid-column:2; grid-row:1}
+    .mv-tape-bay{grid-column:1 / -1; height:60px}
+    .mv-tape{left:5%; right:5%; height:48px}
+  }
   @media (prefers-reduced-motion:reduce){
-    .mv-thumb,.mv-thumb::before,.mv-thumb>span{animation:none}}
+    .mv-thumb,.mv-thumb::before,.mv-thumb>span,.mv-vcr.loading .mv-tape,.mv-vcr.loading .reel{animation:none}}
   @media (max-width:768px){
     #music-videos{margin-top:46px}
     .mv-card{padding:10px 10px 0}
@@ -471,6 +528,8 @@
     .mv-knobs i{width:16px; height:16px}
     #mv-prev{left:2px}
     #mv-next{right:2px}
+    .mv-arrow{top:34%}
+    .mv-count{bottom:152px}
   }
   @media (max-width:430px){
     .mv-card{padding:8px 8px 0}
@@ -997,14 +1056,14 @@
   <!-- ============ NEWEST MUSIC VIDEOS ============ -->
   <!-- Static thumbnails only: no YouTube embed/pull. To add a video, copy a
        .mv-slide, swap the thumbnail/title (an <img> inside .mv-thumb sits under the CRT glass), and set the card href to the
-       YouTube (or other) watch URL. Arrows cycle through the slides. -->
+       YouTube (or other) watch URL. Arrows cycle through the slides; set data-artist/data-track on each slide for the VCR tape label. -->
   <section class="panel reveal" id="music-videos" aria-labelledby="music-videos-h">
     <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2><span class="tag">Watch</span></div>
     <div class="panel-body">
       <div class="mv-carousel">
         <button type="button" class="mv-arrow" id="mv-prev" aria-label="Previous music video">&#8592;</button>
         <div class="mv-stage" id="mv-stage">
-          <div class="mv-slide active">
+          <div class="mv-slide active" data-artist="Necessary Evil Records" data-track="Coming Soon">
             <a class="mv-card" href="#" target="_blank" rel="noopener" aria-label="Newest music video — coming soon">
               <span class="mv-thumb is-placeholder">
                 <span>
@@ -1018,6 +1077,11 @@
           </div>
         </div>
         <button type="button" class="mv-arrow" id="mv-next" aria-label="Next music video">&#8594;</button>
+        <div class="mv-vcr" id="mv-vcr" aria-hidden="true">
+          <div class="mv-vcr-display"><span id="mv-tape-label">Necessary Evil Records &#8212; Coming Soon</span></div>
+          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker">Necessary Evil Records &#8212; Coming Soon</span><i class="reel l"></i><i class="reel r"></i></div></div>
+          <div class="mv-vcr-side"><span>VCR</span><span class="mv-rec"></span></div>
+        </div>
       </div>
       <p class="mv-count" id="mv-count" aria-live="polite">1 / 1</p>
     </div>
@@ -1740,16 +1804,26 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
   if(!stage)return;
   var slides=[].slice.call(stage.querySelectorAll(".mv-slide"));
   var count=document.getElementById("mv-count");
-  var i=0;
-  function show(n){
+  var vcr=document.getElementById("mv-vcr");
+  var tapeLabel=document.getElementById("mv-tape-label");
+  var tapeSticker=document.getElementById("mv-tape-sticker");
+  var i=0, tapeTimer=null;
+  function show(n,loadTape){
     if(!slides.length)return;
     i=((n%slides.length)+slides.length)%slides.length;
     slides.forEach(function(s,k){s.classList.toggle("active",k===i);});
     if(count)count.textContent=(i+1)+" / "+slides.length;
+    var label=((slides[i].getAttribute("data-artist")||"")+" \u2014 "+(slides[i].getAttribute("data-track")||"")).trim();
+    if(tapeLabel)tapeLabel.textContent=label;
+    if(tapeSticker)tapeSticker.textContent=label;
+    if(loadTape&&vcr){
+      vcr.classList.remove("loading"); void vcr.offsetWidth; vcr.classList.add("loading");
+      clearTimeout(tapeTimer); tapeTimer=setTimeout(function(){vcr.classList.remove("loading");},950);
+    }
   }
   var prev=document.getElementById("mv-prev"), next=document.getElementById("mv-next");
-  if(prev)prev.addEventListener("click",function(){show(i-1);});
-  if(next)next.addEventListener("click",function(){show(i+1);});
+  if(prev)prev.addEventListener("click",function(){show(i-1,true);});
+  if(next)next.addEventListener("click",function(){show(i+1,true);});
   stage.addEventListener("click",function(e){
     var card=e.target.closest?e.target.closest(".mv-card"):null;
     if(card&&card.getAttribute("href")==="#")e.preventDefault();
