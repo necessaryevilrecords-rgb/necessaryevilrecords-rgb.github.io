@@ -468,7 +468,7 @@
     border:2px solid #05080d; box-shadow:inset 0 2px 3px rgba(255,255,255,.28), 0 2px 5px rgba(0,0,0,.7)}
   .mv-meta>span:last-child{font-family:"VT323",monospace; font-size:17px; letter-spacing:.1em;
     text-transform:uppercase; color:var(--dim)}
-  .mv-count{position:absolute; right:16px; bottom:106px; z-index:6; margin:0; pointer-events:none;
+  .mv-count{position:absolute; right:16px; bottom:128px; z-index:6; margin:0; pointer-events:none;
     font-family:"VT323",monospace; font-size:16px; letter-spacing:.16em; color:var(--dim)}
 
   /* 90s TV/VCR combo deck under the screen: tape bay + label display.
@@ -485,37 +485,38 @@
     color:var(--ice); text-shadow:0 0 10px rgba(141,184,222,.85);
     white-space:normal; overflow:hidden; overflow-wrap:break-word; line-height:1.02}
   .mv-vcr-display::before{content:"TAPE \25B8 "; color:var(--dim); text-shadow:none}
-  .mv-tape-bay{position:relative; height:66px; overflow:visible; perspective:520px; background:#04070c;
+  .mv-tape-bay{position:relative; height:88px; overflow:visible; perspective:520px; background:#04070c;
     border:1px solid #02050a; border-radius:6px;
     box-shadow:inset 0 10px 18px rgba(0,0,0,.92), inset 0 -6px 12px rgba(0,0,0,.8),
       inset 0 0 0 1px rgba(141,184,222,.12)}
   .mv-tape-bay::before{content:""; position:absolute; left:4%; right:4%; top:0; height:7px; z-index:6; pointer-events:none;
     background:linear-gradient(180deg,#000,rgba(0,0,0,.25)); border-bottom:1px solid rgba(141,184,222,.28)}
-  .mv-tape{position:absolute; z-index:2; left:7%; right:7%; top:8px; height:52px; border-radius:6px;
+  .mv-tape{position:absolute; z-index:2; left:9%; right:9%; top:5px; height:80px; border-radius:7px 7px 4px 4px;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 10px));
     background:linear-gradient(180deg,#232f40,#101722 58%,#090e15);
     border:1px solid #33465e;
     box-shadow:0 4px 10px rgba(0,0,0,.75), inset 0 1px 0 rgba(217,230,242,.25)}
   /* Tape label: text auto-fits (JS shrink-to-fit) and wraps to fill the
      whole sticker box — no overflow/clipping at any artist/track length. */
-  .mv-tape-sticker{position:absolute; left:8%; right:8%; top:5px; height:31px; padding:2px 8px;
+  .mv-tape-sticker{position:absolute; left:7%; right:7%; top:6px; height:30px; padding:2px 8px;
     display:flex; align-items:center; justify-content:center; transform:rotate(-.4deg); border-radius:2px;
-    background:repeating-linear-gradient(180deg,#e8eef4 0 7px,#d3dde7 7px 8px);
+    background:linear-gradient(180deg,#f4f7fa,#e3eaf1); border:1px solid rgba(20,32,46,.18);
     color:#14202e; font-family:"VT323",monospace; font-size:21px; line-height:.92; letter-spacing:.03em;
     text-align:center; white-space:normal; overflow:hidden; overflow-wrap:break-word; word-break:break-word;
     box-shadow:0 1px 3px rgba(0,0,0,.55)}
   /* VHS reels in cassette windows: dark tape pack ring around a white
      spoked hub with a center spindle — not plain circles. */
   .mv-tape{background:
-      radial-gradient(circle 17px at calc(17% + 11px) calc(100% - 14px), rgba(0,0,0,.88) 0 15px, rgba(141,184,222,.20) 16px, transparent 17px),
-      radial-gradient(circle 17px at calc(83% - 11px) calc(100% - 14px), rgba(0,0,0,.88) 0 15px, rgba(141,184,222,.20) 16px, transparent 17px),
+      radial-gradient(circle 23px at calc(18% + 15px) calc(100% - 23px), rgba(0,0,0,.90) 0 20px, rgba(141,184,222,.22) 21px, transparent 23px),
+      radial-gradient(circle 23px at calc(82% - 15px) calc(100% - 23px), rgba(0,0,0,.90) 0 20px, rgba(141,184,222,.22) 21px, transparent 23px),
       linear-gradient(180deg,#232f40,#101722 58%,#090e15)}
-  .mv-tape .reel{position:absolute; bottom:3px; width:22px; height:22px; border-radius:50%;
+  .mv-tape .reel{position:absolute; bottom:8px; width:30px; height:30px; border-radius:50%;
     background:
       radial-gradient(circle, #0a0f16 0 3px, #dfe9f2 3px 4px, transparent 5px),
       repeating-radial-gradient(circle, #17100c 0 2px, #2a1d14 2px 3px, #0d0906 3px 5px);
     border:1px solid rgba(217,230,242,.35);
     box-shadow:inset 0 0 0 2px rgba(0,0,0,.85), inset 0 2px 4px rgba(255,255,255,.18), 0 1px 3px rgba(0,0,0,.8)}
-  .mv-tape .reel::before{content:""; position:absolute; inset:4px; border-radius:50%;
+  .mv-tape .reel::before{content:""; position:absolute; inset:5px; border-radius:50%;
     background:
       radial-gradient(circle, #f4f8fc 0 3px, transparent 4px),
       repeating-conic-gradient(from 12deg, #eef4fa 0deg 20deg, rgba(238,244,250,0) 20deg 60deg);
@@ -526,10 +527,19 @@
     transform:translate(-50%,-50%); border-radius:50%;
     background:radial-gradient(circle at 35% 30%, #fff, #8fa9bf 55%, #33465e);
     box-shadow:0 0 0 1px rgba(0,0,0,.7)}
-  .mv-tape .reel.l{left:17%}
-  .mv-tape .reel.r{right:17%}
+  .mv-tape .reel.l{left:18%}
+  .mv-tape .reel.r{right:18%}
   /* Deck door: closed at rest. On arrow change it flips open, tape ejects
      (label readable), loads back in, and the door closes shut again. */
+  /* Cassette window strip + bottom grip ridges (label stays clean paper;
+     scanlines live only on the CRT screen, never on the tape). */
+  .mv-tape::before{content:""; position:absolute; left:12%; right:12%; top:42px; height:34px; z-index:0;
+    border-radius:5px; background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(8,14,22,.55));
+    border:1px solid rgba(141,184,222,.20); box-shadow:inset 0 4px 10px rgba(0,0,0,.9)}
+  .mv-tape::after{content:""; position:absolute; left:16%; right:16%; bottom:2px; height:5px; z-index:1;
+    background:repeating-linear-gradient(90deg,rgba(217,230,242,.28) 0 3px,transparent 3px 9px);
+    opacity:.55}
+  .mv-tape-sticker,.mv-tape .reel{z-index:2}
   .mv-deck-door{position:absolute; inset:0; z-index:4; border-radius:6px; pointer-events:none;
     transform-origin:50% 0; transform:rotateX(0deg);
     background:
@@ -553,7 +563,7 @@
     88%,100%{transform:rotateX(0deg)}}
   @keyframes mv-tape-in{
     0%,10%{transform:translateY(0) scale(.99)}
-    30%,58%{transform:translateY(36px) scale(1)}
+    30%,58%{transform:translateY(46px) scale(1)}
     78%{transform:translateY(-6px) scale(.995)}
     90%{transform:translateY(2px)}
     100%{transform:translateY(0)}}
@@ -567,9 +577,9 @@
     .mv-vcr{grid-template-columns:minmax(0,1fr) 54px; gap:9px 12px; padding:10px 12px 12px}
     .mv-vcr-display{grid-column:1; font-size:17px}
     .mv-vcr-side{grid-column:2; grid-row:1}
-    .mv-tape-bay{grid-column:1 / -1; height:60px}
-    .mv-tape{left:5%; right:5%; height:48px}
-    .mv-tape .reel{width:20px; height:20px}
+    .mv-tape-bay{grid-column:1 / -1; height:82px}
+    .mv-tape{left:6%; right:6%; height:74px}
+    .mv-tape .reel{width:27px; height:27px; bottom:7px}
   }
   @media (prefers-reduced-motion:reduce){
     .mv-thumb,.mv-thumb::before,.mv-thumb>span,.mv-vcr.loading .mv-tape,.mv-vcr.loading .mv-deck-door,.mv-vcr.loading .reel{animation:none}}
@@ -584,7 +594,7 @@
     #mv-prev{left:2px}
     #mv-next{right:2px}
     .mv-arrow{top:34%}
-    .mv-count{bottom:152px}
+    .mv-count{bottom:176px}
   }
   @media (max-width:430px){
     .mv-card{padding:8px 8px 0}
