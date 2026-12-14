@@ -339,7 +339,7 @@
   .artist:hover .arrow{transform:translateX(5px)}
 
 
-  /* ---------- newest music videos (static thumbs, click out) ---------- */
+  /* ---------- newest music videos: CRT (static thumbs, click out) ---------- */
   .mv-carousel{display:grid; grid-template-columns:56px minmax(0,1fr) 56px;
     align-items:center; gap:12px; max-width:100%}
   .mv-arrow{width:56px; min-height:72px; padding:0; display:grid; place-items:center;
@@ -349,44 +349,118 @@
     -webkit-tap-highlight-color:transparent; transition:all .15s}
   .mv-arrow:hover,.mv-arrow:active{background:var(--ice); color:#000;
     transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--blue)}
-  .mv-stage{min-width:0}
+  .mv-stage{min-width:0; padding-top:38px}
   .mv-slide{display:none; min-width:0}
   .mv-slide.active{display:block}
-  .mv-card{display:block; min-width:0; text-decoration:none; color:var(--chrome);
-    border:1px solid var(--line); background:#000; transition:all .16s}
-  .mv-card:hover{border-color:var(--ice); box-shadow:7px 7px 0 rgba(61,111,158,.45)}
-  .mv-thumb{position:relative; aspect-ratio:16/9; overflow:hidden; display:grid;
-    place-items:center; text-align:center; padding:18px;
-    background:radial-gradient(ellipse 70% 60% at 50% 42%, rgba(96,144,190,.28), transparent 68%),
-      repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 2px, transparent 2px 4px),
-      linear-gradient(180deg,#101c29,#020407)}
+  /* CRT cabinet: dark worn plastic bezel, rabbit-ear antennas */
+  .mv-card{position:relative; display:block; min-width:0; text-decoration:none; color:var(--chrome);
+    padding:clamp(14px,2.6vw,24px) clamp(14px,2.6vw,24px) 10px;
+    border:2px solid #2b3d52; border-radius:26px;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 0%, rgba(141,184,222,.16), transparent 60%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg,#232d3a 0%,#11161f 38%,#05080d 78%,#0d141f 100%);
+    box-shadow:inset 0 2px 0 rgba(217,230,242,.22), inset 0 -14px 28px rgba(0,0,0,.72),
+      inset 10px 0 24px rgba(0,0,0,.45), inset -10px 0 24px rgba(0,0,0,.45),
+      8px 10px 0 rgba(0,0,0,.62), 0 0 34px rgba(61,111,158,.28);
+    transition:box-shadow .16s, border-color .16s}
+  .mv-card::before,.mv-card::after{content:""; position:absolute; bottom:calc(100% - 6px);
+    width:44%; height:4px; border-radius:99px; pointer-events:none;
+    background:linear-gradient(90deg,#5d7189,#d9e6f2 55%,#43576e);
+    box-shadow:0 1px 3px rgba(0,0,0,.8)}
+  .mv-card::before{left:47%; transform-origin:0 50%; transform:rotate(-128deg)}
+  .mv-card::after{right:47%; transform-origin:100% 50%; transform:rotate(128deg)}
+  .mv-card:hover{border-color:var(--ice);
+    box-shadow:inset 0 2px 0 rgba(217,230,242,.25), inset 0 -14px 28px rgba(0,0,0,.72),
+      8px 10px 0 rgba(0,0,0,.62), 0 0 48px rgba(96,144,190,.48)}
+  /* Curved CRT screen: animated static, glow, vignette */
+  .mv-thumb{position:relative; isolation:isolate; aspect-ratio:16/9; overflow:hidden;
+    display:grid; place-items:center; text-align:center; padding:18px;
+    border-radius:30px/38px; border:3px solid #02050a;
+    background:
+      radial-gradient(ellipse 72% 62% at 50% 44%, rgba(141,184,222,.34), rgba(61,111,158,.14) 52%, transparent 74%),
+      repeating-conic-gradient(rgba(255,255,255,.13) 0% .00007%, rgba(0,0,0,.22) .00012% .00019%, rgba(141,184,222,.10) .00024% .00031%),
+      linear-gradient(180deg,#16283d,#03070d 82%);
+    background-size:auto,190px 190px,auto;
+    box-shadow:inset 0 0 0 2px rgba(141,184,222,.18), inset 0 0 42px rgba(0,0,0,.88),
+      inset 0 18px 34px rgba(217,230,242,.10), inset 0 -26px 44px rgba(0,0,0,.78),
+      0 0 26px rgba(96,144,190,.38);
+    animation:mv-static .42s steps(4) infinite, mv-breathe 3.8s ease-in-out infinite}
+  .mv-thumb>img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1}
+  .mv-thumb>span{position:relative; z-index:2; animation:mv-flicker 4.6s steps(1) infinite}
+  /* Scanlines + rolling band, always on while the screen sits stagnant */
+  .mv-thumb::before{content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+    border-radius:inherit;
+    background:
+      linear-gradient(180deg, transparent 0 42%, rgba(217,230,242,.13) 50%, transparent 58% 100%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.46) 0 2px, transparent 2px 4px),
+      repeating-linear-gradient(90deg, rgba(255,70,70,.045) 0 1px, rgba(70,255,170,.035) 1px 2px, rgba(80,140,255,.05) 2px 3px);
+    background-size:100% 240%,auto,auto;
+    animation:mv-roll 5.5s linear infinite}
+  /* Transparent worn glass: glossy glare, scratches, smudges, curved edge shading */
+  .mv-thumb::after{content:""; position:absolute; inset:0; z-index:4; pointer-events:none;
+    border-radius:inherit;
+    background:
+      linear-gradient(112deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.10) 17%, transparent 34%),
+      radial-gradient(ellipse 58% 30% at 24% 8%, rgba(255,255,255,.20), transparent 68%),
+      radial-gradient(ellipse 34% 20% at 82% 88%, rgba(217,230,242,.10), transparent 70%),
+      repeating-linear-gradient(97deg, transparent 0 46px, rgba(255,255,255,.035) 46px 47px, transparent 47px 91px),
+      radial-gradient(ellipse 96% 92% at 50% 50%, transparent 62%, rgba(0,0,0,.52) 100%);
+    box-shadow:inset 0 0 0 1px rgba(217,230,242,.14), inset 14px 0 28px rgba(0,0,0,.42),
+      inset -14px 0 28px rgba(0,0,0,.42), inset 0 12px 24px rgba(255,255,255,.07)}
+  @keyframes mv-static{
+    0%{background-position:0 0,0 0,0 0} 25%{background-position:0 0,-64px 38px,0 0}
+    50%{background-position:0 0,42px -57px,0 0} 75%{background-position:0 0,-28px -81px,0 0}
+    100%{background-position:0 0,73px 24px,0 0}}
+  @keyframes mv-breathe{0%,100%{filter:brightness(1)} 50%{filter:brightness(1.09)}}
+  @keyframes mv-roll{from{background-position:0 -120%,0 0,0 0} to{background-position:0 220%,0 0,0 0}}
+  @keyframes mv-flicker{0%,100%{opacity:1} 91%{opacity:1} 92%{opacity:.72} 93%{opacity:1} 96%{opacity:.86} 97%{opacity:1}}
   .mv-play{width:72px; height:72px; display:grid; place-items:center; margin:0 auto 12px;
-    font-size:30px; color:#000; background:var(--pale); border:2px solid #000;
-    box-shadow:5px 5px 0 var(--blue)}
+    font-size:30px; color:var(--pale); background:rgba(3,10,18,.66);
+    border:2px solid var(--ice); border-radius:50%;
+    box-shadow:0 0 22px rgba(141,184,222,.65), inset 0 0 18px rgba(96,144,190,.45)}
   .mv-thumb-title{display:block; font-family:"Anton",Impact,sans-serif; font-weight:400;
     font-size:clamp(24px,5vw,40px); letter-spacing:.05em; text-transform:uppercase;
-    line-height:1.05; color:#fff; text-shadow:2px 2px 0 rgba(61,111,158,.65);
-    overflow-wrap:break-word}
+    line-height:1.05; color:#fff; overflow-wrap:break-word;
+    text-shadow:2px 0 rgba(255,60,80,.55), -2px 0 rgba(70,200,255,.6), 0 0 18px rgba(141,184,222,.75)}
   .mv-thumb-sub{display:block; margin-top:7px; font-family:"VT323",monospace; font-size:19px;
-    letter-spacing:.16em; text-transform:uppercase; color:var(--ice)}
+    letter-spacing:.16em; text-transform:uppercase; color:var(--ice);
+    text-shadow:0 0 12px rgba(141,184,222,.8)}
+  /* Bezel controls under the screen */
   .mv-meta{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-    gap:6px 14px; padding:12px 16px; border-top:1px solid var(--line)}
-  .mv-meta b{font-family:"Anton",Impact,sans-serif; font-weight:400; font-size:20px;
+    gap:6px 14px; padding:12px 4px 4px}
+  .mv-meta b{display:inline-flex; align-items:center; gap:9px;
+    font-family:"Anton",Impact,sans-serif; font-weight:400; font-size:20px;
     letter-spacing:.05em; text-transform:uppercase; color:#fff; overflow-wrap:break-word}
-  .mv-meta span{font-family:"VT323",monospace; font-size:18px; letter-spacing:.1em;
+  .mv-meta b::before{content:""; width:9px; height:9px; flex:none; border-radius:50%;
+    background:#7dffb0; box-shadow:0 0 10px #7dffb0, 0 0 3px #7dffb0}
+  .mv-knobs{display:inline-flex; gap:10px; align-items:center}
+  .mv-knobs i{width:26px; height:26px; border-radius:50%; display:block;
+    background:conic-gradient(from 210deg,#3a4a5e,#10161f 28%,#526a86 52%,#0a0f16 76%,#3a4a5e);
+    border:2px solid #05080d; box-shadow:inset 0 2px 3px rgba(255,255,255,.28), 0 2px 5px rgba(0,0,0,.7)}
+  .mv-meta>span:last-child{font-family:"VT323",monospace; font-size:18px; letter-spacing:.1em;
     text-transform:uppercase; color:var(--dim)}
   .mv-count{margin:12px 0 0; text-align:center; font-family:"VT323",monospace; font-size:18px;
     letter-spacing:.18em; color:var(--dim)}
+  @media (prefers-reduced-motion:reduce){
+    .mv-thumb,.mv-thumb::before,.mv-thumb>span{animation:none}}
   @media (max-width:768px){
     .mv-carousel{grid-template-columns:48px minmax(0,1fr) 48px; gap:8px}
     .mv-arrow{width:48px; min-height:64px; font-size:28px; box-shadow:3px 3px 0 var(--blue)}
+    .mv-stage{padding-top:30px}
+    .mv-card{border-radius:20px; padding:12px 12px 8px}
+    .mv-thumb{border-radius:22px/28px}
     .mv-play{width:56px; height:56px; font-size:24px; margin-bottom:9px}
-    .mv-meta{padding:10px 12px}
+    .mv-meta{padding:10px 2px 2px}
+    .mv-knobs i{width:21px; height:21px}
   }
   @media (max-width:430px){
     .mv-carousel{grid-template-columns:44px minmax(0,1fr) 44px; gap:6px}
     .mv-arrow{width:44px; min-height:56px; font-size:25px}
-    .mv-thumb{padding:12px 8px}
+    .mv-stage{padding-top:24px}
+    .mv-card{border-radius:17px; padding:9px 9px 7px}
+    .mv-thumb{padding:12px 8px; border-radius:18px/23px}
+    .mv-knobs{display:none}
   }
 
   /* ---------- player ---------- */
@@ -905,7 +979,7 @@
 
   <!-- ============ NEWEST MUSIC VIDEOS ============ -->
   <!-- Static thumbnails only: no YouTube embed/pull. To add a video, copy a
-       .mv-slide, swap the thumbnail/title, and set the card href to the
+       .mv-slide, swap the thumbnail/title (an <img> inside .mv-thumb sits under the CRT glass), and set the card href to the
        YouTube (or other) watch URL. Arrows cycle through the slides. -->
   <section class="panel reveal" id="music-videos" aria-labelledby="music-videos-h">
     <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2><span class="tag">Watch</span></div>
@@ -922,7 +996,7 @@
                   <span class="mv-thumb-sub">Necessary Evil Records</span>
                 </span>
               </span>
-              <span class="mv-meta"><b>Newest Music Video</b><span>Coming soon &#8599;</span></span>
+              <span class="mv-meta"><b>Newest Music Video</b><span class="mv-knobs" aria-hidden="true"><i></i><i></i></span><span>Coming soon &#8599;</span></span>
             </a>
           </div>
         </div>
