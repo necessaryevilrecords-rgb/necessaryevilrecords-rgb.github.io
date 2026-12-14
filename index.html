@@ -342,7 +342,7 @@
   /* ---------- newest music videos: CRT (static thumbs, click out) ---------- */
   /* No outer box: section is transparent, CRT sits directly on the site
      background/sparks; antennas rise from the cabinet and overlap heading. */
-  #music-videos{overflow:visible; margin-top:60px; background:transparent;
+  #music-videos{position:relative; z-index:3; overflow:visible; margin-top:60px; background:transparent;
     border:0; box-shadow:none}
   #music-videos .panel-head{position:relative; z-index:1; background:transparent;
     border:0; box-shadow:none; padding-left:2px; padding-right:2px}
@@ -375,12 +375,21 @@
       inset 14px 0 26px rgba(0,0,0,.42), inset -14px 0 26px rgba(0,0,0,.42);
     transition:box-shadow .16s}
   /* Rabbit-ear antennas, overlapping the heading above */
-  .mv-card::before,.mv-card::after{content:""; position:absolute; bottom:calc(100% - 4px); z-index:3;
-    width:clamp(92px,14vw,152px); height:3px; border-radius:99px; pointer-events:none;
-    background:linear-gradient(90deg,#43576e,#d9e6f2 78%,#8db8de);
-    box-shadow:0 1px 3px rgba(0,0,0,.85)}
-  .mv-card::before{left:calc(50% - 3px); transform-origin:0 50%; transform:rotate(-134deg)}
-  .mv-card::after{right:calc(50% - 3px); transform-origin:100% 50%; transform:rotate(134deg)}
+  /* Weird rabbit-ear toppers: foil-ball tips on telescoping rods, long
+     enough to overlap the heading and the Scout card above. */
+  .mv-card::before,.mv-card::after{content:""; position:absolute; bottom:calc(100% - 10px); z-index:3;
+    width:clamp(138px,21vw,218px); height:16px; pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.85))}
+  .mv-card::before{left:calc(50% - 4px); transform-origin:0 50%; transform:rotate(-133deg);
+    background:
+      radial-gradient(circle at calc(100% - 8px) 50%, #fff 0 3px, #cfe2f2 4px 6px, #5d7d9c 7px 8px, transparent 9px),
+      linear-gradient(180deg,transparent 0 6px,#43576e 6px 7px,#e6f0f8 7px 9px,#5d7d9c 9px 10px,transparent 10px),
+      linear-gradient(90deg,transparent 0 34%,rgba(217,230,242,.9) 34% 35%,transparent 35% 62%,rgba(217,230,242,.9) 62% 63%,transparent 63%)}
+  .mv-card::after{right:calc(50% - 4px); transform-origin:100% 50%; transform:rotate(133deg);
+    background:
+      radial-gradient(circle at 8px 50%, #fff 0 3px, #cfe2f2 4px 6px, #5d7d9c 7px 8px, transparent 9px),
+      linear-gradient(180deg,transparent 0 6px,#43576e 6px 7px,#e6f0f8 7px 9px,#5d7d9c 9px 10px,transparent 10px),
+      linear-gradient(90deg,transparent 0 37%,rgba(217,230,242,.9) 37% 38%,transparent 38% 65%,rgba(217,230,242,.9) 65% 66%,transparent 66%)}
   .mv-card:hover{box-shadow:inset 0 1px 0 rgba(217,230,242,.32), inset 0 -18px 30px rgba(0,0,0,.66),
       inset 14px 0 26px rgba(0,0,0,.42), inset -14px 0 26px rgba(0,0,0,.42),
       inset 0 0 44px rgba(96,144,190,.20)}
@@ -474,36 +483,59 @@
     border:1px solid #2b3d52; box-shadow:inset 0 0 14px rgba(0,0,0,.9), inset 0 0 4px rgba(141,184,222,.35);
     font-family:"VT323",monospace; font-size:19px; letter-spacing:.08em; text-transform:uppercase;
     color:var(--ice); text-shadow:0 0 10px rgba(141,184,222,.85);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    white-space:normal; overflow:hidden; overflow-wrap:break-word; line-height:1.02}
   .mv-vcr-display::before{content:"TAPE \25B8 "; color:var(--dim); text-shadow:none}
-  .mv-tape-bay{position:relative; height:66px; overflow:hidden; background:#04070c;
+  .mv-tape-bay{position:relative; height:66px; overflow:visible; perspective:520px; background:#04070c;
     border:1px solid #02050a; border-radius:6px;
     box-shadow:inset 0 10px 18px rgba(0,0,0,.92), inset 0 -6px 12px rgba(0,0,0,.8),
       inset 0 0 0 1px rgba(141,184,222,.12)}
-  .mv-tape-bay::before{content:""; position:absolute; left:4%; right:4%; top:0; height:7px; z-index:3;
+  .mv-tape-bay::before{content:""; position:absolute; left:4%; right:4%; top:0; height:7px; z-index:6; pointer-events:none;
     background:linear-gradient(180deg,#000,rgba(0,0,0,.25)); border-bottom:1px solid rgba(141,184,222,.28)}
-  .mv-tape{position:absolute; left:7%; right:7%; top:8px; height:52px; border-radius:6px;
+  .mv-tape{position:absolute; z-index:2; left:7%; right:7%; top:8px; height:52px; border-radius:6px;
     background:linear-gradient(180deg,#232f40,#101722 58%,#090e15);
     border:1px solid #33465e;
     box-shadow:0 4px 10px rgba(0,0,0,.75), inset 0 1px 0 rgba(217,230,242,.25)}
-  .mv-tape-sticker{position:absolute; left:11%; right:11%; top:6px; height:23px; padding:1px 8px;
-    display:block; transform:rotate(-.4deg); border-radius:2px;
+  /* Tape label: text auto-fits (JS shrink-to-fit) and wraps to fill the
+     whole sticker box — no overflow/clipping at any artist/track length. */
+  .mv-tape-sticker{position:absolute; left:8%; right:8%; top:5px; height:31px; padding:2px 8px;
+    display:flex; align-items:center; justify-content:center; transform:rotate(-.4deg); border-radius:2px;
     background:repeating-linear-gradient(180deg,#e8eef4 0 7px,#d3dde7 7px 8px);
-    color:#14202e; font-family:"VT323",monospace; font-size:17px; letter-spacing:.05em;
-    text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    color:#14202e; font-family:"VT323",monospace; font-size:21px; line-height:.92; letter-spacing:.03em;
+    text-align:center; white-space:normal; overflow:hidden; overflow-wrap:break-word; word-break:break-word;
     box-shadow:0 1px 3px rgba(0,0,0,.55)}
   .mv-tape .reel{position:absolute; bottom:5px; width:17px; height:17px; border-radius:50%;
     background:conic-gradient(#d9e6f2 0 12%,#2b3d52 12% 30%,#d9e6f2 30% 42%,#2b3d52 42% 60%,#d9e6f2 60% 72%,#2b3d52 72% 90%,#d9e6f2 90%);
     border:2px solid #05080d; box-shadow:inset 0 0 0 3px #101722}
   .mv-tape .reel.l{left:17%}
   .mv-tape .reel.r{right:17%}
-  .mv-vcr.loading .mv-tape{animation:mv-tape-in .9s cubic-bezier(.22,.9,.3,1) both}
-  .mv-vcr.loading .reel{animation:mv-reel .45s linear 2}
+  /* Deck door: closed at rest. On arrow change it flips open, tape ejects
+     (label readable), loads back in, and the door closes shut again. */
+  .mv-deck-door{position:absolute; inset:0; z-index:4; border-radius:6px; pointer-events:none;
+    transform-origin:50% 0; transform:rotateX(0deg);
+    background:
+      linear-gradient(180deg,rgba(217,230,242,.16),transparent 18%),
+      repeating-linear-gradient(90deg,transparent 0 26px,rgba(0,0,0,.18) 26px 27px),
+      linear-gradient(180deg,#2c3a4d 0%,#16212f 55%,#0a111b 100%);
+    border:1px solid #02050a;
+    box-shadow:inset 0 1px 0 rgba(217,230,242,.30), inset 0 -12px 20px rgba(0,0,0,.68),
+      inset 12px 0 20px rgba(0,0,0,.42), inset -12px 0 20px rgba(0,0,0,.42)}
+  .mv-deck-door::before{content:""; position:absolute; left:9%; right:9%; top:13px; height:17px;
+    border-radius:3px; background:linear-gradient(180deg,rgba(3,8,14,.92),rgba(10,20,32,.82));
+    border:1px solid rgba(141,184,222,.28); box-shadow:inset 0 3px 8px rgba(0,0,0,.9)}
+  .mv-deck-door::after{content:"VIDEO CASSETTE"; position:absolute; left:0; right:0; bottom:7px;
+    font-family:"VT323",monospace; font-size:14px; letter-spacing:.34em; text-align:center; color:rgba(180,205,228,.62)}
+  .mv-vcr.loading .mv-tape{animation:mv-tape-in 1.5s cubic-bezier(.22,.9,.3,1) both}
+  .mv-vcr.loading .mv-deck-door{animation:mv-door 1.5s ease-in-out both}
+  .mv-vcr.loading .reel{animation:mv-reel .45s linear 3}
+  @keyframes mv-door{
+    0%{transform:rotateX(0deg)}
+    14%,72%{transform:rotateX(-84deg)}
+    88%,100%{transform:rotateX(0deg)}}
   @keyframes mv-tape-in{
-    0%{transform:translateY(40px) scale(.985); opacity:.35}
-    28%{transform:translateY(36px) scale(.985); opacity:1}
-    68%{transform:translateY(-7px)}
-    84%{transform:translateY(3px)}
+    0%,10%{transform:translateY(0) scale(.99)}
+    30%,58%{transform:translateY(36px) scale(1)}
+    78%{transform:translateY(-6px) scale(.995)}
+    90%{transform:translateY(2px)}
     100%{transform:translateY(0)}}
   @keyframes mv-reel{to{transform:rotate(360deg)}}
   .mv-vcr-side{display:flex; flex-direction:column; align-items:center; gap:5px;
@@ -519,7 +551,7 @@
     .mv-tape{left:5%; right:5%; height:48px}
   }
   @media (prefers-reduced-motion:reduce){
-    .mv-thumb,.mv-thumb::before,.mv-thumb>span,.mv-vcr.loading .mv-tape,.mv-vcr.loading .reel{animation:none}}
+    .mv-thumb,.mv-thumb::before,.mv-thumb>span,.mv-vcr.loading .mv-tape,.mv-vcr.loading .mv-deck-door,.mv-vcr.loading .reel{animation:none}}
   @media (max-width:768px){
     #music-videos{margin-top:46px}
     .mv-card{padding:10px 10px 0}
@@ -1060,7 +1092,7 @@
        .mv-slide, swap the thumbnail/title (an <img> inside .mv-thumb sits under the CRT glass), and set the card href to the
        YouTube (or other) watch URL. Arrows cycle through the slides; set data-artist/data-track on each slide for the VCR tape label. -->
   <section class="panel reveal" id="music-videos" aria-labelledby="music-videos-h">
-    <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2><span class="tag">Watch</span></div>
+    <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2></div>
     <div class="panel-body">
       <div class="mv-carousel">
         <button type="button" class="mv-arrow" id="mv-prev" aria-label="Previous music video">&#8592;</button>
@@ -1074,14 +1106,14 @@
                   <span class="mv-thumb-sub">Necessary Evil Records</span>
                 </span>
               </span>
-              <span class="mv-meta"><b>Newest Music Video</b><span class="mv-knobs" aria-hidden="true"><i></i><i></i></span><span>Coming soon &#8599;</span></span>
+              <span class="mv-meta"><b aria-hidden="true"></b><span class="mv-knobs" aria-hidden="true"><i></i><i></i></span></span>
             </a>
           </div>
         </div>
         <button type="button" class="mv-arrow" id="mv-next" aria-label="Next music video">&#8594;</button>
         <div class="mv-vcr" id="mv-vcr" aria-hidden="true">
           <div class="mv-vcr-display"><span id="mv-tape-label">Necessary Evil Records &#8212; Coming Soon</span></div>
-          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker">Necessary Evil Records &#8212; Coming Soon</span><i class="reel l"></i><i class="reel r"></i></div></div>
+          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker">Necessary Evil Records &#8212; Coming Soon</span><i class="reel l"></i><i class="reel r"></i></div><div class="mv-deck-door"></div></div>
           <div class="mv-vcr-side"><span>VCR</span><span class="mv-rec"></span></div>
         </div>
       </div>
@@ -1809,20 +1841,41 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
   var vcr=document.getElementById("mv-vcr");
   var tapeLabel=document.getElementById("mv-tape-label");
   var tapeSticker=document.getElementById("mv-tape-sticker");
-  var i=0, tapeTimer=null;
+  var i=0, tapeTimer=null, labelTimer=null;
+  /* Shrink-to-fit: largest size that fits the whole label box, wrapping
+     as needed — long artist/track names never overflow or clip. */
+  function fit(el,max,min){
+    if(!el)return;
+    var size=max; el.style.fontSize=size+"px";
+    while(size>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){
+      size-=1; el.style.fontSize=size+"px";
+    }
+  }
+  function fitLabels(){ fit(tapeSticker,21,9); fit(tapeLabel,19,10); }
+  function setLabel(label){
+    if(tapeLabel)tapeLabel.textContent=label;
+    if(tapeSticker)tapeSticker.textContent=label;
+    fitLabels();
+  }
   function show(n,loadTape){
     if(!slides.length)return;
     i=((n%slides.length)+slides.length)%slides.length;
     slides.forEach(function(s,k){s.classList.toggle("active",k===i);});
     if(count)count.textContent=(i+1)+" / "+slides.length;
     var label=((slides[i].getAttribute("data-artist")||"")+" \u2014 "+(slides[i].getAttribute("data-track")||"")).trim();
-    if(tapeLabel)tapeLabel.textContent=label;
-    if(tapeSticker)tapeSticker.textContent=label;
+    clearTimeout(labelTimer);
     if(loadTape&&vcr){
+      /* Door opens + tape ejects first; new label lands while it is out,
+         then tape loads back in and the deck door closes (CSS timeline). */
       vcr.classList.remove("loading"); void vcr.offsetWidth; vcr.classList.add("loading");
-      clearTimeout(tapeTimer); tapeTimer=setTimeout(function(){vcr.classList.remove("loading");},950);
+      labelTimer=setTimeout(function(){setLabel(label);},380);
+      clearTimeout(tapeTimer); tapeTimer=setTimeout(function(){vcr.classList.remove("loading");},1550);
+    }else{
+      setLabel(label);
     }
   }
+  window.addEventListener("resize",fitLabels);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitLabels);
   var prev=document.getElementById("mv-prev"), next=document.getElementById("mv-next");
   if(prev)prev.addEventListener("click",function(){show(i-1,true);});
   if(next)next.addEventListener("click",function(){show(i+1,true);});
