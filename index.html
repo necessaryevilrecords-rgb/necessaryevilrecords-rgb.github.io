@@ -377,17 +377,25 @@
   .mv-thumb{position:relative; isolation:isolate; aspect-ratio:16/9; overflow:hidden;
     display:grid; place-items:center; text-align:center; padding:18px;
     border-radius:30px/38px; border:3px solid #02050a;
+    background:radial-gradient(ellipse 72% 62% at 50% 44%, rgba(141,184,222,.20), transparent 74%),
+      linear-gradient(180deg,#101c29,#03070d 82%);
+    box-shadow:inset 0 0 0 2px rgba(141,184,222,.18), inset 0 0 42px rgba(0,0,0,.88),
+      inset 0 18px 34px rgba(217,230,242,.10), inset 0 -26px 44px rgba(0,0,0,.78),
+      0 0 26px rgba(96,144,190,.38);
+  }
+  /* Placeholder only: animated static in/out. When a real video lands, drop
+     .is-placeholder (and the Coming Soon content) and put a clean thumbnail
+     <img> in .mv-thumb — scanlines + glossy worn glass stay, static goes. */
+  .mv-thumb.is-placeholder{
     background:
       radial-gradient(ellipse 72% 62% at 50% 44%, rgba(141,184,222,.34), rgba(61,111,158,.14) 52%, transparent 74%),
       repeating-conic-gradient(rgba(255,255,255,.13) 0% .00007%, rgba(0,0,0,.22) .00012% .00019%, rgba(141,184,222,.10) .00024% .00031%),
       linear-gradient(180deg,#16283d,#03070d 82%);
     background-size:auto,190px 190px,auto;
-    box-shadow:inset 0 0 0 2px rgba(141,184,222,.18), inset 0 0 42px rgba(0,0,0,.88),
-      inset 0 18px 34px rgba(217,230,242,.10), inset 0 -26px 44px rgba(0,0,0,.78),
-      0 0 26px rgba(96,144,190,.38);
     animation:mv-static .42s steps(4) infinite, mv-breathe 3.8s ease-in-out infinite}
   .mv-thumb>img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1}
-  .mv-thumb>span{position:relative; z-index:2; animation:mv-flicker 4.6s steps(1) infinite}
+  .mv-thumb>span{position:relative; z-index:2}
+  .mv-thumb.is-placeholder>span{animation:mv-flicker 4.6s steps(1) infinite}
   /* Scanlines + rolling band, always on while the screen sits stagnant */
   .mv-thumb::before{content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
     border-radius:inherit;
@@ -989,7 +997,7 @@
         <div class="mv-stage" id="mv-stage">
           <div class="mv-slide active">
             <a class="mv-card" href="#" target="_blank" rel="noopener" aria-label="Newest music video — coming soon">
-              <span class="mv-thumb">
+              <span class="mv-thumb is-placeholder">
                 <span>
                   <span class="mv-play" aria-hidden="true">&#9654;</span>
                   <span class="mv-thumb-title">Coming Soon</span>
