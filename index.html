@@ -348,19 +348,6 @@
     border:0; box-shadow:none; padding-left:2px; padding-right:2px}
   #music-videos .panel-body{padding:0; background:transparent; border:0; box-shadow:none}
   .mv-carousel{position:relative; max-width:100%}
-  /* Arrows are just scroll controls: tiny blue glyphs only, fully
-     transparent — no box, no border, no black background. The 44px
-     button is an invisible tap target around the glyph. */
-  .mv-arrow{position:absolute; top:38%; z-index:6; width:44px; height:44px; min-height:44px;
-    padding:0; display:grid; place-items:center; transform:translateY(-50%);
-    font-family:"Anton",Impact,sans-serif; font-size:16px; line-height:1;
-    color:var(--ice); background:transparent; border:0; box-shadow:none; outline:none;
-    text-shadow:0 0 8px rgba(141,184,222,.85), 0 1px 3px rgba(0,0,0,.8);
-    touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:color .15s}
-  #mv-prev{left:6px}
-  #mv-next{right:6px}
-  .mv-arrow:hover,.mv-arrow:active,.mv-arrow:focus-visible{color:#fff; background:transparent;
-    text-shadow:0 0 12px rgba(141,184,222,1), 0 1px 3px rgba(0,0,0,.8)}
   .mv-stage{min-width:0}
   .mv-slide{display:none; min-width:0}
   .mv-slide.active{display:block}
@@ -591,9 +578,6 @@
     .mv-meta{padding:8px 56px 10px 2px}
     .mv-meta b{font-size:15px}
     .mv-knobs i{width:16px; height:16px}
-    #mv-prev{left:2px}
-    #mv-next{right:2px}
-    .mv-arrow{top:34%}
     .mv-count{bottom:176px}
   }
   @media (max-width:430px){
@@ -1041,7 +1025,6 @@
     <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2></div>
     <div class="panel-body">
       <div class="mv-carousel">
-        <button type="button" class="mv-arrow" id="mv-prev" aria-label="Previous music video">&#8592;</button>
         <div class="mv-stage" id="mv-stage">
           <div class="mv-slide active" data-artist="Necessary Evil Records" data-track="Music Videos">
             <div class="mv-card">
@@ -1059,7 +1042,6 @@
             </div>
           </div>
         </div>
-        <button type="button" class="mv-arrow" id="mv-next" aria-label="Next music video">&#8594;</button>
         <div class="mv-vcr is-empty" id="mv-vcr" aria-hidden="true">
           <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker"></span><i class="reel l"></i><i class="reel r"></i></div><div class="mv-deck-door"><span class="mv-door-label">VIDEO CASSETTE</span><span class="mv-door-grip"></span></div></div>
           <div class="mv-vcr-side"><span>VCR</span><span class="mv-rec"></span></div>
@@ -1900,8 +1882,8 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
 
 <script>
 (function(){
-  /* Newest Music Videos carousel: arrows cycle .mv-slide cards.
-     Cards click straight out to their watch URL (for now, the label YouTube). */
+  /* Newest Music Videos: YouTube playlist in the CRT, cassette sticker
+     shows the name of whatever video is playing. */
   var stage=document.getElementById("mv-stage");
   if(!stage)return;
   var slides=[].slice.call(stage.querySelectorAll(".mv-slide"));
@@ -1947,12 +1929,42 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
   }
   window.addEventListener("resize",fitLabels);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitLabels);
-  var prev=document.getElementById("mv-prev"), next=document.getElementById("mv-next");
-  if(prev)prev.addEventListener("click",function(){show(i-1,true);});
-  if(next)next.addEventListener("click",function(){show(i+1,true);});
   /* YouTube playlist in the CRT: click-to-play, shuffled random start,
      site music pauses on video play (and video pauses if music resumes). */
-  var ytPlayer=null, ytStarted=false;
+  var ytPlayer=null, ytStarted=false, currentVideoId="", titleFetchId="";
+  /* Cassette sticker shows the actual video playing: pull its title from
+     the player whenever the video changes (start, auto-advance), eject
+     the tape so the name is readable, then it loads back in. */
+  function loadTape(){
+    if(!vcr)return;
+    vcr.classList.remove("is-empty");
+    vcr.classList.remove("loading"); void vcr.offsetWidth; vcr.classList.add("loading");
+    clearTimeout(tapeTimer); tapeTimer=setTimeout(function(){vcr.classList.remove("loading");},2450);
+  }
+  function applyVideoTitle(title){
+    if(!title)return;
+    setLabel(title);
+    if(vcr&&!vcr.classList.contains("loading"))loadTape();
+  }
+  function syncVideoTitle(){
+    if(!ytPlayer||!ytPlayer.getVideoData)return;
+    var d=null; try{d=ytPlayer.getVideoData();}catch(err){}
+    if(!d||!d.video_id||d.video_id===currentVideoId)return;
+    currentVideoId=d.video_id;
+    if(count&&ytPlayer.getPlaylist){
+      try{var ids=ytPlayer.getPlaylist(),idx=ytPlayer.getPlaylistIndex();
+        if(ids&&ids.length&&idx>=0)count.textContent=(idx+1)+" / "+ids.length;}catch(err){}
+    }
+    if(d.title){applyVideoTitle(d.title);return;}
+    /* Fallback if the player withholds the title: YouTube oEmbed. */
+    if(window.fetch&&titleFetchId!==d.video_id){
+      titleFetchId=d.video_id;
+      fetch("https://www.youtube.com/oembed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+d.video_id)+"&format=json")
+        .then(function(r){return r.ok?r.json():null;})
+        .then(function(j){if(j&&j.title&&currentVideoId===titleFetchId)applyVideoTitle(j.title);})
+        .catch(function(){});
+    }
+  }
   function pauseSiteMusic(){
     var a=document.getElementById("audio");
     if(a&&!a.paused)a.pause();
@@ -1988,7 +2000,8 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
             else e.target.playVideo();
           },
           onStateChange:function(e){
-            if(e.data===1){pauseSiteMusic();setVideoPlaying(true);}
+            if(e.data===1){pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();}
+            else if(e.data===3||e.data===5)syncVideoTitle();
             else if(e.data===2||e.data===0)setVideoPlaying(false);
           },
           onError:function(){setVideoPlaying(false);}
@@ -2004,6 +2017,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
       document.head.appendChild(tag);
     }
   }
+  setInterval(syncVideoTitle,600);
   var facadeBtn=document.getElementById("mv-play-playlist");
   if(facadeBtn){
     /* Keep the tap from also triggering the site player's first-tap shuffle */
