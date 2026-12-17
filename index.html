@@ -1838,9 +1838,14 @@
 })();
 </script>
 <script>
-(function(){var started=false;function go(e){if(started)return;started=true;var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,.chip,.pbtn,.seek,a,button");if(!manual&&window.nerShuffleStart)window.nerShuffleStart();var b=document.getElementById("btn-play");if(b&&!manual)b.click();}
+/* First-tap shuffle: the first tap anywhere (that isn't a manual
+   control) starts the site music shuffled. Once the visitor picks the
+   video instead, this is disarmed for good — clicks elsewhere must
+   never start the music or stop the video. */
+(function(){var started=false;function go(e){if(started)return;if(window.nerVideoChosen){started=true;return;}started=true;var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,.chip,.pbtn,.seek,a,button");if(!manual&&window.nerShuffleStart)window.nerShuffleStart();var b=document.getElementById("btn-play");if(b&&!manual)b.click();}
+window.nerDisarmFirstTap=function(){started=true;};
 window.addEventListener("pointerdown",go);window.addEventListener("keydown",go);window.addEventListener("touchstart",go,{passive:true});
-window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(window.nerShuffleStart)window.nerShuffleStart();}});})();
+window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoChosen){started=false;if(window.nerShuffleStart)window.nerShuffleStart();}});})();
 </script>
 
 <script>
@@ -1977,9 +1982,17 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
       if(g&&on&&!g.paused)g.pause();
     }
   }
+  function chooseVideo(){
+    /* Visitor picked the video: kill the first-tap music shuffle so a
+       later click anywhere on the page can't start the site music
+       (which would pause the video). */
+    window.nerVideoChosen=true;
+    if(window.nerDisarmFirstTap)window.nerDisarmFirstTap();
+  }
   function startPlaylist(){
     if(ytStarted)return;
     ytStarted=true;
+    chooseVideo();
     pauseSiteMusic();
     show(0,true); /* tape ejects + loads while the player spins up */
     var screen=document.getElementById("mv-screen");
@@ -2048,7 +2061,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
   var facadeBtn=document.getElementById("mv-play-playlist");
   if(facadeBtn){
     /* Keep the tap from also triggering the site player's first-tap shuffle */
-    facadeBtn.addEventListener("pointerdown",function(e){e.stopPropagation();pauseSiteMusic();});
+    facadeBtn.addEventListener("pointerdown",function(e){e.stopPropagation();chooseVideo();pauseSiteMusic();});
     facadeBtn.addEventListener("click",startPlaylist);
   }
   var siteAudio=document.getElementById("audio");
