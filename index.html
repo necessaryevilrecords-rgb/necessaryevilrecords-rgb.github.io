@@ -340,12 +340,14 @@
     .nav-burger,.nav-scrim,.nav-drawer{display:none !important}
     body.nav-open{overflow:auto}
   }
+  .hero-top-left{display:inline-flex; align-items:center; gap:8px}
   @media (max-width:768px){
-    .nav{display:grid; grid-template-columns:52px 1fr 52px; align-items:center;
-      min-height:54px; padding:0 8px}
-    .nav-burger{display:flex}
-    .nav-links{display:none}
-    .nav a.brand{justify-self:center; min-height:44px; font-size:23px; letter-spacing:.16em}
+    /* Hamburger sits top-left next to the online pill; the big black
+       nav bar (and its spacer) under the hero is gone on phone. */
+    .nav,.nav-spacer{display:none}
+    .hero-top-left{align-self:stretch; justify-content:flex-start}
+    .nav-burger{display:flex; flex:none; background:rgba(0,0,0,.55);
+      border:1px solid rgba(141,184,222,.55)}
   }
 
   .wrap{max-width:1080px; margin:0 auto; padding:34px clamp(12px,3.5vw,28px) 10px}
@@ -1006,7 +1008,11 @@
   <div class="hero-rollbar" aria-hidden="true"></div>
   <div class="hero-tube" aria-hidden="true"></div>
   <div class="hero-top">
-    <span class="online"><i aria-hidden="true"></i> Necessary Evil is online now!</span>
+    <span class="hero-top-left">
+      <button class="nav-burger" id="nav-burger" type="button" aria-label="Open menu"
+        aria-expanded="false" aria-controls="nav-drawer"><span></span><span></span><span></span></button>
+      <span class="online"><i aria-hidden="true"></i> Necessary Evil is online now!</span>
+    </span>
     <nav class="hero-links" aria-label="Necessary Evil Records on social media">
       <a href="https://www.youtube.com/@necessaryevilrecords" target="_blank" rel="noopener">YouTube</a>
       <a href="https://www.facebook.com/profile.php?id=1461993553659721" target="_blank" rel="noopener">Facebook</a>
@@ -1047,11 +1053,9 @@
   aria-hidden="true" tabindex="-1"></video>
 <div class="grunge-dim" aria-hidden="true"></div>
 
-<div class="spacer-bar" aria-hidden="true"></div>
+<div class="spacer-bar nav-spacer" aria-hidden="true"></div>
 
 <nav class="nav" aria-label="Label page sections">
-  <button class="nav-burger" id="nav-burger" type="button" aria-label="Open menu"
-    aria-expanded="false" aria-controls="nav-drawer"><span></span><span></span><span></span></button>
   <a class="brand" href="#top">Necessary Evil</a>
   <span class="nav-links">
     <a href="#music-videos">Music Videos</a>
