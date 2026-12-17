@@ -72,9 +72,18 @@
      over it. Dimmed so the gaps and footer stay readable. */
   .grunge-bg{position:fixed; inset:0; z-index:0; width:100%; height:100%;
     object-fit:cover; object-position:50% 100%; pointer-events:none; background:#000;
-    filter:brightness(1.02) contrast(1.1)}
+    filter:brightness(1.02) contrast(1.1); transition:opacity .9s ease}
   .grunge-dim{position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:linear-gradient(180deg, rgba(5,7,11,.35), rgba(5,7,11,.55))}
+    background:linear-gradient(180deg, rgba(5,7,11,.35), rgba(5,7,11,.55));
+    transition:opacity .9s ease}
+  /* While a YouTube video plays the animated background fades out to
+     plain black static (and the loop pauses) so the page runs cleaner;
+     it fades back in when the video pauses or ends. */
+  body.yt-playing{background:#000}
+  body.yt-playing .grunge-bg,body.yt-playing .grunge-dim{opacity:0}
+  @media (prefers-reduced-motion:reduce){
+    .grunge-bg,.grunge-dim{transition:none}
+  }
   .hero,.wrap,footer{position:relative; z-index:1}
   footer{text-shadow:0 1px 8px #000, 0 0 3px #000}
 
@@ -1354,12 +1363,35 @@
        the old hero-cover pause left it stopped — so resume on every signal
        plus a watchdog, and restart manually if "ended" ever fires. */
     var resumeGrunge = function() {
-      if (!document.hidden && (grunge.paused || grunge.ended)) grungePlay();
+      if (!window.__nerVideoPlaying && !document.hidden && (grunge.paused || grunge.ended)) grungePlay();
+    };
+    /* YouTube playback fades the animated background to black and pauses
+       the loop; pause/end restores it. Restore is briefly debounced so a
+       playlist track change (ended -> next playing) doesn't flicker. */
+    var bgFadeTimer = null, bgRestoreTimer = null;
+    window.__nerSetVideoPlaying = function(on) {
+      if (on) {
+        clearTimeout(bgRestoreTimer);
+        window.__nerVideoPlaying = true;
+        document.body.classList.add("yt-playing");
+        clearTimeout(bgFadeTimer);
+        bgFadeTimer = setTimeout(function() {
+          if (window.__nerVideoPlaying && !grunge.paused) grunge.pause();
+        }, 950);
+      } else {
+        clearTimeout(bgFadeTimer);
+        clearTimeout(bgRestoreTimer);
+        bgRestoreTimer = setTimeout(function() {
+          window.__nerVideoPlaying = false;
+          document.body.classList.remove("yt-playing");
+          resumeGrunge();
+        }, 900);
+      }
     };
     grungePlay();
     grunge.addEventListener("ended", function() {
       try { grunge.currentTime = 0; } catch (e) {}
-      grungePlay();
+      resumeGrunge();
     });
     grunge.addEventListener("pause", function() {
       setTimeout(resumeGrunge, 250);
@@ -1935,6 +1967,14 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
     var a=document.getElementById("audio");
     if(a&&!a.paused)a.pause();
   }
+  function setVideoPlaying(on){
+    if(window.__nerSetVideoPlaying)window.__nerSetVideoPlaying(on);
+    else{
+      document.body.classList.toggle("yt-playing",!!on);
+      var g=document.getElementById("grunge-bg");
+      if(g&&on&&!g.paused)g.pause();
+    }
+  }
   function startPlaylist(){
     if(ytStarted)return;
     ytStarted=true;
@@ -1957,7 +1997,11 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
             if(ids&&ids.length>1)e.target.playVideoAt(Math.floor(Math.random()*ids.length));
             else e.target.playVideo();
           },
-          onStateChange:function(e){ if(e.data===1)pauseSiteMusic(); }
+          onStateChange:function(e){
+            if(e.data===1){pauseSiteMusic();setVideoPlaying(true);}
+            else if(e.data===2||e.data===0)setVideoPlaying(false);
+          },
+          onError:function(){setVideoPlaying(false);}
         }
       });
     }
