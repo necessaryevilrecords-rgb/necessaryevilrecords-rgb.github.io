@@ -1448,8 +1448,9 @@
   var deckDur = document.getElementById("deck-dur");
   var seekBtn = document.getElementById("seek");
   var seekFill = document.getElementById("seek-fill");
-  var currentArtist = "marluxia";
+  var currentArtist = "marluxia"; /* artist whose track is loaded/playing */
   var currentIndex = 0;
+  var browseArtist = "marluxia"; /* artist whose track list is showing (browsing never stops playback) */
 
   function currentTrack() { return ARTISTS[currentArtist].tracks[currentIndex]; }
   function setOpenArtist(key) {
@@ -1474,7 +1475,7 @@
     nowState.textContent = label;
     nowBox.classList.toggle("playing", playing);
     trackList.querySelectorAll(".track").forEach(function(row, i) {
-      var active = i === currentIndex;
+      var active = browseArtist === currentArtist && i === currentIndex;
       row.classList.toggle("active", active);
       row.querySelector(".g").textContent = active && playing ? "❚❚" : "▶";
       row.setAttribute("aria-label",
@@ -1507,7 +1508,7 @@
       t.appendChild(small);
       var plays = document.createElement("span"); plays.className = "plays"; plays.textContent = tr.d;
       btn.appendChild(g); btn.appendChild(n); btn.appendChild(t); btn.appendChild(plays);
-      btn.addEventListener("click", function() { playTrack(i); });
+      btn.addEventListener("click", function() { playTrack(key, i); });
       var open = document.createElement("a");
       open.className = "track-open";
       open.href = tr.uri ? "https://open.spotify.com/track/" + tr.uri.split(":")[2] : (artist.link || "https://open.spotify.com/artist/" + artist.id);
@@ -1517,6 +1518,7 @@
       li.appendChild(btn); li.appendChild(open);
       trackList.appendChild(li);
     });
+    setState(stateLabel || "■ Ready — pick a track", !audio.paused && !audio.ended);
   }
   function loadCurrent() {
     var tr = currentTrack();
@@ -1524,12 +1526,14 @@
     showTrack();
     paintProgress();
   }
-  function playTrack(i) {
-    if (i === currentIndex && audio.getAttribute("src") === currentTrack().p && !audio.ended) {
+  function playTrack(key, i) {
+    if (key === currentArtist && i === currentIndex && audio.getAttribute("src") === currentTrack().p && !audio.ended) {
       if (audio.paused) startAudio();
       else { audio.pause(); setState("❚❚ Paused", false); }
       return;
     }
+    currentArtist = key;
+    browseArtist = key;
     currentIndex = i;
     shuffleBag = []; /* manual pick: rebuild queue around this track */
     audio.pause();
@@ -1616,6 +1620,7 @@
     if (!shuffleBag.length) refillBag();
     var pick = shuffleBag.pop();
     currentArtist = pick[0];
+    browseArtist = pick[0];
     currentIndex = pick[1];
     document.querySelectorAll(".chip").forEach(function(c) {
       c.setAttribute("aria-pressed", c.getAttribute("data-artist") === currentArtist ? "true" : "false");
@@ -1633,20 +1638,15 @@
   document.querySelectorAll(".chip").forEach(function(chip) {
     chip.addEventListener("click", function() {
       var key = chip.getAttribute("data-artist");
-      if (key === currentArtist) return;
-      audio.pause();
-      currentArtist = key;
-      currentIndex = 0;
-      shuffleBag = []; /* manual pick: rebuild queue around this track */
+      if (key === browseArtist) return;
+      /* Browsing only: show this artist's tracks. The current song keeps
+         playing untouched until a track itself is clicked. */
+      browseArtist = key;
       document.querySelectorAll(".chip").forEach(function(c) {
         c.setAttribute("aria-pressed", c === chip ? "true" : "false");
       });
       renderTracks(key);
       setOpenArtist(key);
-      loadCurrent();
-      try { audio.currentTime = 0; } catch (e) {}
-      paintProgress();
-      setState("■ Ready — pick a track", false);
     });
   });
 
@@ -1719,6 +1719,7 @@
     var pool = keys.filter(function(k) { return k !== last; });
     if (!pool.length) pool = keys;
     currentArtist = pool[Math.floor(Math.random() * pool.length)];
+    browseArtist = currentArtist;
     currentIndex = Math.floor(Math.random() * ARTISTS[currentArtist].tracks.length);
     try { sessionStorage.setItem("ner-last-start-artist", currentArtist); } catch (e) {}
     document.querySelectorAll(".chip").forEach(function(c) {
