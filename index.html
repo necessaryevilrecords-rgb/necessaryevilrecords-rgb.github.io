@@ -274,13 +274,8 @@
     text-shadow:0 2px 10px #000}
   .scroll-cue span{display:block; font-size:30px; color:var(--ice)}
 
-  .ticker{overflow:hidden; background:var(--pale); color:#000; border-block:3px solid #000; position:relative; z-index:5}
-  .ticker.alt{background:#16283c; color:var(--pale)}
-  .ticker-track{display:flex; width:max-content; will-change:transform; animation:tick 54s linear infinite}
-  .ticker.alt .ticker-track{animation-duration:64s}
-  .ticker-track p{flex:0 0 auto; margin:0; padding:7px 0; white-space:nowrap; font-family:"Anton",Impact,sans-serif;
-    font-size:20px; letter-spacing:.09em; text-transform:uppercase}
-  @keyframes tick{to{transform:translateX(-50%)}}
+  /* Plain black spacer bar */
+  .spacer-bar{height:40px; background:#000; position:relative; z-index:5}
 
   .nav{position:sticky; top:0; z-index:50; display:flex; flex-wrap:wrap; justify-content:center; gap:2px;
     background:rgba(5,8,13,.94); backdrop-filter:blur(6px); border-bottom:2px solid var(--line); padding:6px 8px}
@@ -808,7 +803,6 @@
     .hero-cta{flex-direction:column; align-items:center; gap:10px; margin-top:16px; width:100%}
     .hero-cta .btn{width:min(100%,340px); justify-content:center; min-height:52px; padding:10px 16px}
     .scroll-cue{padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px)); letter-spacing:.22em; font-size:19px}
-    .ticker-track p{font-size:17px; padding:6px 0}
     /* sticky nav: one swipeable row instead of wrapping into a sloppy block */
     .nav{flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; overflow-y:hidden;
       -webkit-overflow-scrolling:touch; scrollbar-width:none;
@@ -967,7 +961,6 @@
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
     .reveal{transform:none}
-    .ticker-track{animation:none}
   }
 </style>
 </head>
@@ -1024,10 +1017,7 @@
   aria-hidden="true" tabindex="-1"></video>
 <div class="grunge-dim" aria-hidden="true"></div>
 
-<div class="ticker" aria-hidden="true"><div class="ticker-track">
-  <p>Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ </p>
-  <p>Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ Necessary Evil Records ✦ Sad songs ✦ Real artists ✦ No filler ✦ </p>
-</div></div>
+<div class="spacer-bar" aria-hidden="true"></div>
 
 <nav class="nav" aria-label="Label page sections">
   <a class="brand" href="#top">Necessary Evil</a>
@@ -1220,10 +1210,7 @@
     </div>
   </section>
 
-  <div class="ticker alt" aria-hidden="true" style="margin:0 0 26px"><div class="ticker-track">
-    <p>We handle the business so you can make the music ✦ Necessary Evil Records ✦ Alma, Michigan ✦ We handle the business so you can make the music ✦ Necessary Evil Records ✦ Alma, Michigan ✦ We handle the business so you can make the music ✦ Necessary Evil Records ✦ Alma, Michigan ✦ We handle the business so you can make the music ✦ Necessary Evil Records ✦ Alma, Michigan ✦ </p>
-    <p>We handle the business so you can make the music ✦ Necessary Evil Records ✦ Alma, Michigan ✦ We handle the business so you can make the music ✦ Necessary Evil Records ✦ Alma, Michigan ✦ We handle the business so you can make the music ✦ Necessary Evil Records ✦ Alma, Michigan ✦ We handle the business so you can make the music ✦ Necessary Evil Records ✦ Alma, Michigan ✦ </p>
-  </div></div>
+  <div class="spacer-bar" aria-hidden="true" style="margin:0 0 26px"></div>
 
   <!-- ============ ABOUT ============ -->
   <section class="panel reveal" id="about" aria-labelledby="about-h">
