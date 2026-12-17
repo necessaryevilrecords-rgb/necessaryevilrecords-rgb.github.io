@@ -393,6 +393,14 @@
     background-size:auto,190px 190px,auto;
     animation:mv-static .42s steps(4) infinite, mv-breathe 3.8s ease-in-out infinite}
   .mv-thumb>img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1}
+  /* YouTube playlist embed fills the CRT screen exactly; scanlines/glass
+     stay over it (pointer-events:none) but ease off so the video is clear */
+  .mv-thumb iframe{position:absolute; inset:0; width:100%; height:100%; border:0; z-index:2; background:#000}
+  .mv-thumb.is-playing::before{opacity:.32}
+  .mv-thumb.is-playing::after{opacity:.22}
+  .mv-facade{position:absolute; inset:0; z-index:5; display:grid; place-items:center;
+    padding:18px; background:transparent; border:0; cursor:pointer; color:inherit; font:inherit;
+    -webkit-tap-highlight-color:transparent}
   .mv-thumb>span{position:relative; z-index:2}
   .mv-thumb.is-placeholder>span{animation:mv-flicker 4.6s steps(1) infinite}
   /* Scanlines + rolling band, always on while the screen sits stagnant */
@@ -1124,26 +1132,31 @@
 
 
   <!-- ============ NEWEST MUSIC VIDEOS ============ -->
-  <!-- Static thumbnails only: no YouTube embed/pull. To add a video, copy a
-       .mv-slide, swap the thumbnail/title (an <img> inside .mv-thumb sits under the CRT glass), and set the card href to the
-       YouTube (or other) watch URL. Arrows cycle through the slides; set data-artist/data-track on each slide for the VCR tape label. -->
+  <!-- YouTube playlist PLMDtfu-mFcuM embedded in the CRT, click-to-play only
+       (no iframe/API loads until the facade is tapped, so no autoplay).
+       On play it shuffles and starts at a random video; adding videos to
+       the playlist on YouTube updates the TV automatically. Site music
+       pauses whenever the video plays (and vice versa) — never overlap. -->
   <section class="panel reveal" id="music-videos" aria-labelledby="music-videos-h">
     <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2></div>
     <div class="panel-body">
       <div class="mv-carousel">
         <button type="button" class="mv-arrow" id="mv-prev" aria-label="Previous music video">&#8592;</button>
         <div class="mv-stage" id="mv-stage">
-          <div class="mv-slide active" data-artist="" data-track="">
-            <a class="mv-card" href="https://www.youtube.com/@necessaryevilrecords" target="_blank" rel="noopener" aria-label="Necessary Evil Records on YouTube">
-              <span class="mv-thumb is-placeholder">
-                <span>
-                  <span class="mv-play" aria-hidden="true">&#9654;</span>
-                  <span class="mv-thumb-title">Coming Soon</span>
-                  <span class="mv-thumb-sub">Necessary Evil Records</span>
-                </span>
-              </span>
-              <span class="mv-meta"><b aria-hidden="true"></b><span class="mv-knobs" aria-hidden="true"><i></i><i></i></span></span>
-            </a>
+          <div class="mv-slide active" data-artist="Necessary Evil Records" data-track="Music Videos">
+            <div class="mv-card">
+              <div class="mv-thumb is-placeholder" id="mv-screen">
+                <div id="mv-yt"></div>
+                <button type="button" class="mv-facade" id="mv-play-playlist" aria-label="Play the Necessary Evil Records YouTube playlist">
+                  <span>
+                    <span class="mv-play" aria-hidden="true">&#9654;</span>
+                    <span class="mv-thumb-title">Music Videos</span>
+                    <span class="mv-thumb-sub">Tap to play &middot; shuffled</span>
+                  </span>
+                </button>
+              </div>
+              <div class="mv-meta"><b>Necessary Evil Records</b><span class="mv-knobs" aria-hidden="true"><i></i><i></i></span><span>YouTube Playlist</span></div>
+            </div>
           </div>
         </div>
         <button type="button" class="mv-arrow" id="mv-next" aria-label="Next music video">&#8594;</button>
@@ -1928,6 +1941,58 @@ window.addEventListener("pageshow",function(e){if(e.persisted){started=false;if(
   var prev=document.getElementById("mv-prev"), next=document.getElementById("mv-next");
   if(prev)prev.addEventListener("click",function(){show(i-1,true);});
   if(next)next.addEventListener("click",function(){show(i+1,true);});
+  /* YouTube playlist in the CRT: click-to-play, shuffled random start,
+     site music pauses on video play (and video pauses if music resumes). */
+  var ytPlayer=null, ytStarted=false;
+  function pauseSiteMusic(){
+    var a=document.getElementById("audio");
+    if(a&&!a.paused)a.pause();
+  }
+  function startPlaylist(){
+    if(ytStarted)return;
+    ytStarted=true;
+    pauseSiteMusic();
+    show(0,true); /* tape ejects + loads while the player spins up */
+    var screen=document.getElementById("mv-screen");
+    var facade=document.getElementById("mv-play-playlist");
+    if(screen){screen.classList.remove("is-placeholder");screen.classList.add("is-playing");}
+    if(facade)facade.style.display="none";
+    function create(){
+      ytPlayer=new YT.Player("mv-yt",{
+        width:"100%",height:"100%",
+        host:"https://www.youtube-nocookie.com",
+        playerVars:{listType:"playlist",list:"PLMDtfu-mFcuM",autoplay:0,rel:0,playsinline:1},
+        events:{
+          onReady:function(e){
+            try{e.target.setShuffle(true);}catch(err){}
+            var ids=null;
+            try{ids=e.target.getPlaylist();}catch(err){}
+            if(ids&&ids.length>1)e.target.playVideoAt(Math.floor(Math.random()*ids.length));
+            else e.target.playVideo();
+          },
+          onStateChange:function(e){ if(e.data===1)pauseSiteMusic(); }
+        }
+      });
+    }
+    if(window.YT&&window.YT.Player)create();
+    else{
+      var prevReady=window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady=function(){if(prevReady)prevReady();create();};
+      var tag=document.createElement("script");
+      tag.src="https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+  }
+  var facadeBtn=document.getElementById("mv-play-playlist");
+  if(facadeBtn){
+    /* Keep the tap from also triggering the site player's first-tap shuffle */
+    facadeBtn.addEventListener("pointerdown",function(e){e.stopPropagation();pauseSiteMusic();});
+    facadeBtn.addEventListener("click",startPlaylist);
+  }
+  var siteAudio=document.getElementById("audio");
+  if(siteAudio)siteAudio.addEventListener("playing",function(){
+    if(ytPlayer&&ytPlayer.pauseVideo){try{ytPlayer.pauseVideo();}catch(err){}}
+  });
   show(0);
 })();
 </script>
