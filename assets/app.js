@@ -721,7 +721,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitLabels);
   /* YouTube playlist in the CRT: click-to-play, shuffled random start,
      site music pauses on video play (and video pauses if music resumes). */
-  var ytPlayer=null, ytStarted=false, currentVideoId="", titleFetchId="";
+  var ytPlayer=null, ytStarted=false, ytErrors=0, currentVideoId="", titleFetchId="";
   var sourceIds=[], shuffleQueue=[], queueExtendedFor=0;
   /* Real shuffle: YouTube's setShuffle does not reorder an embedded
      playlist (it keeps playlist order), so build our own shuffled
@@ -741,6 +741,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     shuffleQueue=shuffledIds(ids,avoidFirst); queueExtendedFor=0;
     try{ytPlayer.setLoop(false);}catch(err){}
     ytPlayer.loadPlaylist(shuffleQueue,0,0);
+    try{ytPlayer.playVideo();}catch(err){}
     return true;
   }
   /* Tape label sticker shows the actual video playing: pull its title from
@@ -839,7 +840,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
       ytPlayer=new YT.Player("mv-yt",{
         width:"100%",height:"100%",
         host:"https://www.youtube-nocookie.com",
-        playerVars:{listType:"playlist",list:"PLCnN5dsAxkm8",autoplay:0,rel:0,playsinline:1,loop:0,cc_load_policy:0},
+        playerVars:{listType:"playlist",list:"PLCnN5dsAxkm8",autoplay:1,rel:0,playsinline:1,loop:0,cc_load_policy:0},
         events:{
           onReady:function(e){
             captionsOff(e.target);
@@ -847,18 +848,24 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
                shuffled order (random start = first of the shuffle).
                Playlist additions are picked up because IDs are read
                fresh from PLCnN5dsAxkm8 on every start. */
-            var tries=0;
+            var tries=0,lastLen=0,stable=0;
             (function grab(){
               var ids=null;
               try{ids=e.target.getPlaylist();}catch(err){}
-              if(ids&&ids.length>1){loadShuffled(ids,"");captionsOff(e.target);return;}
-              if(++tries<25){setTimeout(grab,300);return;}
-              if(ids&&ids.length===1){e.target.playVideo();return;}
+              var len=(ids&&ids.length)||0;
+              /* getPlaylist() can return a partial first chunk while the
+                 full playlist loads; grabbing early truncates the queue
+                 (seen as 9/12 instead of the full Bangers list). Wait
+                 until the length stops growing before shuffling. */
+              if(len>1&&len===lastLen)stable++;else stable=0;
+              lastLen=len;
+              if(len>1&&(stable>=3||tries>=40)){loadShuffled(ids,"");captionsOff(e.target);return;}
+              if(++tries<45){setTimeout(grab,300);return;}
               try{e.target.playVideo();}catch(err){}
             })();
           },
           onStateChange:function(e){
-            if(e.data===1){pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();captionsOff(e.target);extendQueueAtEnd();}
+            if(e.data===1){ytErrors=0;pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();captionsOff(e.target);extendQueueAtEnd();}
             else if(e.data===3||e.data===5)syncVideoTitle();
             else if(e.data===2)setVideoPlaying(false);
             else if(e.data===0){
@@ -880,7 +887,11 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
             }
           },
           onApiChange:function(e){captionsOff(e.target);},
-          onError:function(){setVideoPlaying(false);}
+          onError:function(){
+            /* Non-embeddable/removed video in Bangers: skip, don't die. */
+            setVideoPlaying(false);
+            if(++ytErrors<60&&ytPlayer&&ytPlayer.nextVideo){try{ytPlayer.nextVideo();}catch(err){}}
+          }
         }
       });
     }
