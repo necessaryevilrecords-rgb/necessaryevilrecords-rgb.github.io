@@ -2124,19 +2124,36 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
         .catch(function(){});
     }
   }
-  var resumeMusicAfterVideo=false;
-  window.__nerCancelMusicResume=function(){resumeMusicAfterVideo=false;};
+  var resumeMusicAfterVideo=false, resumeTimer=null;
+  window.__nerCancelMusicResume=function(){resumeMusicAfterVideo=false;cancelResumeTimer();};
+  function cancelResumeTimer(){if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}}
   function pauseSiteMusic(){
+    cancelResumeTimer();
     var a=document.getElementById("audio");
     if(a&&!a.paused){resumeMusicAfterVideo=true;a.pause();}
   }
   function resumeSiteMusic(){
+    cancelResumeTimer();
     if(!resumeMusicAfterVideo)return;
     resumeMusicAfterVideo=false;
     var a=document.getElementById("audio");
     if(!a||!a.paused||a.ended)return;
     var pr=a.play();
     if(pr&&pr.catch)pr.catch(function(){window.nerVideoChosen=false;if(window.nerResetFirstTap)window.nerResetFirstTap();});
+  }
+  /* Pressing Next (or auto-advance) fires a transient PAUSED before the
+     next video cues/buffers/plays. Resuming site music on that blip made
+     the audio "playing" handler pause the incoming video, so it loaded
+     then stopped. Only resume if the player is still genuinely paused
+     after a beat; any cue/buffer/play in between cancels the resume. */
+  function resumeSiteMusicIfStillPaused(){
+    cancelResumeTimer();
+    resumeTimer=setTimeout(function(){
+      resumeTimer=null;
+      var st=null;
+      if(ytPlayer&&ytPlayer.getPlayerState){try{st=ytPlayer.getPlayerState();}catch(err){}}
+      if(st===null||st===2)resumeSiteMusic();
+    },1500);
   }
   function setVideoPlaying(on){
     if(vcr)vcr.classList.toggle("is-playing",!!on);
@@ -2204,10 +2221,11 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
             })();
           },
           onStateChange:function(e){
-            if(e.data===1){pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();captionsOff(e.target);extendQueueAtEnd();}
-            else if(e.data===3||e.data===5)syncVideoTitle();
-            else if(e.data===2){setVideoPlaying(false);resumeSiteMusic();}
+            if(e.data===1){cancelResumeTimer();pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();captionsOff(e.target);extendQueueAtEnd();}
+            else if(e.data===-1||e.data===3||e.data===5){cancelResumeTimer();syncVideoTitle();}
+            else if(e.data===2){setVideoPlaying(false);resumeSiteMusicIfStillPaused();}
             else if(e.data===0){
+              cancelResumeTimer();
               setVideoPlaying(false);
               /* End of the shuffled queue: deal a fresh shuffle and
                  keep going (wrap). Mid-queue, YouTube auto-advances
@@ -2226,7 +2244,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
             }
           },
           onApiChange:function(e){captionsOff(e.target);},
-          onError:function(){setVideoPlaying(false);if(ytPlayer&&ytPlayer.nextVideo){try{ytPlayer.nextVideo();}catch(err){}}else resumeSiteMusic();}
+          onError:function(){cancelResumeTimer();setVideoPlaying(false);if(ytPlayer&&ytPlayer.nextVideo){try{ytPlayer.nextVideo();}catch(err){}}else resumeSiteMusic();}
         }
       });
     }
@@ -2248,7 +2266,12 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   }
   var siteAudio=document.getElementById("audio");
   if(siteAudio)siteAudio.addEventListener("playing",function(){
-    if(ytPlayer&&ytPlayer.pauseVideo){try{ytPlayer.pauseVideo();}catch(err){}}
+    /* Only pause a video that is actually playing. Pausing while the
+       next video is cued/buffering cancels its pending playback. */
+    if(!ytPlayer||!ytPlayer.pauseVideo)return;
+    var st=null;
+    if(ytPlayer.getPlayerState){try{st=ytPlayer.getPlayerState();}catch(err){}}
+    if(st===1){try{ytPlayer.pauseVideo();}catch(err){}}
   });
   show(0);
 })();
