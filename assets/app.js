@@ -628,24 +628,53 @@
   }
 })();
 ;
-/* First-tap shuffle: the first tap anywhere (that isn't a manual
-   control) starts the site music shuffled. Once the visitor picks the
-   video instead, this is disarmed for good — clicks elsewhere must
-   never start the music or stop the video. */
-(function(){var started=false;function go(e){if(started)return;if(window.nerVideoChosen){started=true;return;}var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,#btn-play,#btn-pause,#btn-stop,#mv-play-playlist");if(manual){started=true;return;}if(t&&t.closest&&t.closest("a,button,.roster .artist"))return;started=true;var b=document.getElementById("btn-play");if(b)b.click();}
-window.nerDisarmFirstTap=function(){started=true;};
-window.nerResetFirstTap=function(){if(!window.nerVideoChosen)started=false;};
-/* Click only, never pointerdown/touchstart: a finger landing on a
-   button (or scrolling over the Music Videos facade) is not a choice
-   and must not pause/kill the site player or disarm first-tap.
-   No re-roll here: pickRandomStart already ran at load and preloaded
-   that preview, so play() fires inside this tap — re-rolling to an
-   unloaded track made mobile browsers block the async play().
-   Chips/seek/links/roster cards neither start nor disarm: browsing
-   first must not kill autoplay for the rest of the visit. */
-window.addEventListener("click",go);
-window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoChosen){started=false;}});})();
-;
+/* First-gesture shuffle: the first tap, touch, scroll, wheel, or key
+   anywhere (that isn't a manual stop/video control) starts the site
+   music shuffled. Scrolling counts: Seth wants the song starting as
+   somebody starts to scroll through, and a scroll never fires click,
+   so click-only left the player silent. pointerdown fires at finger
+   down before the scroll and carries user activation, so play() is
+   allowed; wheel/scroll attempts that a browser still blocks simply
+   stay armed for the next gesture instead of dying. Once the visitor
+   picks the video instead, this is disarmed for good — clicks
+   elsewhere must never start the music or stop the video. */
+(function(){
+  var started=false,lastTry=0;
+  function audioEl(){return document.getElementById("audio");}
+  function go(e){
+    if(started)return;
+    if(window.nerVideoChosen){started=true;return;}
+    var a=audioEl();
+    if(a&&!a.paused&&!a.ended){started=true;return;}
+    var t=e&&e.target;
+    /* Manual controls that mean "not the song": pause/stop, the video
+       facade, and nav links to Music Videos. Everything else — chips,
+       roster cards, links, buttons, plain page — starts the music. */
+    if(t&&t.closest&&t.closest("#btn-pause,#btn-stop")){started=true;return;}
+    if(t&&t.closest&&t.closest("#mv-play-playlist,a[href='#music-videos']"))return;
+    if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+    if(t&&t.closest&&t.closest(".track,#btn-play")){started=true;return;}
+    var now=Date.now();
+    /* Scroll/wheel fire a stream: one try per beat. Real taps/keys
+       always retry, so a blocked pointerdown attempt still gets its
+       touchend/click retry inside the same gesture. */
+    if(e&&(e.type==="scroll"||e.type==="wheel")&&now-lastTry<1500)return;
+    lastTry=now;
+    var b=document.getElementById("btn-play");
+    if(b)b.click();
+    /* Only disarm once it is actually playing. A blocked attempt
+       (scroll/wheel without activation) leaves this armed so the
+       next tap/touch/key retries. */
+    if(a){a.addEventListener("playing",function(){started=true;},{once:true});}
+  }
+  window.nerDisarmFirstTap=function(){started=true;};
+  window.nerResetFirstTap=function(){if(!window.nerVideoChosen)started=false;};
+  ["pointerdown","touchend","click","keydown","wheel","scroll"].forEach(function(ev){
+    window.addEventListener(ev,go,{passive:true});
+  });
+  window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoChosen){started=false;}});
+})();
+
 (function(){
   var mq=window.matchMedia("(max-width:768px)");
   var cards=[].slice.call(document.querySelectorAll(".roster .artist"));
