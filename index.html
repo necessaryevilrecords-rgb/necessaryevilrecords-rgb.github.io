@@ -688,6 +688,8 @@
     color:#000; background:var(--pale); border:2px solid #000; box-shadow:5px 5px 0 var(--blue);
     text-decoration:none; transition:transform .15s, box-shadow .15s}
   .presave-btn:hover{transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--blue)}
+  .now-presave{margin-left:auto; max-width:100%; text-align:center}
+  .now-presave[hidden]{display:none !important}
 
   /* ---------- about / profile ---------- */
   .profile-grid{display:grid; grid-template-columns:320px 1fr; gap:26px; align-items:stretch}
@@ -1196,6 +1198,7 @@
           <strong id="now-title">quiet</strong>
           <span class="now-artist" id="now-artist">Marluxia</span>
         </div>
+        <a class="presave-btn now-presave" id="now-presave" href="#" target="_blank" rel="noopener noreferrer" hidden>Pre-save new single ↗</a>
       </div>
       <ul class="tracks" id="track-list"></ul>
       <div class="player-controls">
@@ -1494,6 +1497,7 @@
   var nowTitle = document.getElementById("now-title");
   var nowArtist = document.getElementById("now-artist");
   var nowPhoto = document.getElementById("now-photo");
+  var nowPresave = document.getElementById("now-presave");
   var trackList = document.getElementById("track-list");
   var openArtist = document.getElementById("open-artist");
   var deckTitle = document.getElementById("deck-title");
@@ -1536,8 +1540,38 @@
         (active && playing ? "Pause " : "Play ") + row.getAttribute("data-title"));
     });
   }
+  function updateNowPresave() {
+    if (!nowPresave) return;
+    /* Real pre-save link wins when one lands in PRESAVE_LINKS. Until then
+       the button points at the artist's newest released single (first
+       track with a Spotify URI in ARTISTS). No verified link (e.g.
+       Oliver, no Spotify yet) = button stays hidden, never a dead link. */
+    var url = (typeof PRESAVE_LINKS !== "undefined" && PRESAVE_LINKS[currentArtist] || "").trim();
+    var title = (typeof PRESAVE_TITLES !== "undefined" && PRESAVE_TITLES[currentArtist] || "").trim();
+    if (!/^https:\/\//i.test(url)) {
+      url = ""; title = "";
+      var tracks = ARTISTS[currentArtist].tracks;
+      for (var i = 0; i < tracks.length; i++) {
+        if (tracks[i].uri) {
+          url = "https://open.spotify.com/track/" + tracks[i].uri.split(":")[2];
+          title = tracks[i].t;
+          break;
+        }
+      }
+    }
+    if (!url) {
+      nowPresave.hidden = true;
+      nowPresave.removeAttribute("href");
+      return;
+    }
+    nowPresave.href = url;
+    nowPresave.textContent = "Pre-save new single \u2197";
+    nowPresave.setAttribute("aria-label", "Pre-save " + ARTISTS[currentArtist].name + "'s new single" + (title ? " \u2014 " + title : "") + " (opens in new tab)");
+    nowPresave.hidden = false;
+  }
   function showTrack() {
     var tr = currentTrack(), name = ARTISTS[currentArtist].name;
+    updateNowPresave();
     nowTitle.textContent = tr.t;
     nowArtist.textContent = name;
     var rosterImg = document.querySelector('[data-now-photo="' + currentArtist + '"]');
@@ -1834,7 +1868,10 @@
      Leave "" for no link. Only artists with a link render; if none have
      one, the whole section stays hidden. Example:
        marluxia: "https://...pre-save-link...",
-     Optional title: set PRESAVE_TITLES below to name the release. ---- */
+     Optional title: set PRESAVE_TITLES below to name the release.
+     A link here takes over the Pre-save button in Now Playing whenever
+     that artist's track is loaded; until then the button points at the
+     artist's newest released single, and hides if they have none. ---- */
   var PRESAVE_LINKS = {
     marluxia: "",
     poorme: "",
@@ -1879,6 +1916,7 @@
     });
     if (shown) section.removeAttribute("hidden");
   })();
+  updateNowPresave(); /* PRESAVE_LINKS now assigned; reflect the loaded artist */
   var panels = document.querySelectorAll(".reveal");
   if (reduced || !("IntersectionObserver" in window)) {
     panels.forEach(function(p){ p.classList.add("in"); });
