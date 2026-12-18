@@ -266,7 +266,13 @@
     if (!/\.b64$/.test(tr.p)) { cb(tr.p); return; }
     if (b64Cache[tr.p]) { cb(b64Cache[tr.p]); return; }
     fetch(tr.p).then(function(r){ return r.text(); }).then(function(t){
-      b64Cache[tr.p] = "data:audio/mpeg;base64," + t.replace(/\s+/g, "");
+      /* Blob URL, not a giant data: URI — iOS Safari frequently refuses
+         or stalls on ~640KB data-URI audio, which broke the song player.
+         A blob: URL streams like a real file and play() in the tap works. */
+      var bin = atob(t.replace(/\s+/g, ""));
+      var bytes = new Uint8Array(bin.length);
+      for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+      b64Cache[tr.p] = URL.createObjectURL(new Blob([bytes], {type: "audio/mpeg"}));
       cb(b64Cache[tr.p]);
     }).catch(function(){ cb(tr.p); });
   }
