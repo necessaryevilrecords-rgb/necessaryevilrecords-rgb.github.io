@@ -855,13 +855,15 @@
     .player-foot .btn{justify-content:center; width:100%; text-align:center; font-size:17px; padding:10px 12px}
     .presave-row{flex-direction:column; align-items:stretch}
     .presave-btn{justify-content:center; width:100%}
-    /* Now Playing pre-save: little circle pinned far right, never full-width */
-    .now-text{flex:1 1 auto}
-    .presave-btn.now-presave{width:56px; height:56px; min-height:56px; flex:none;
+    /* Now Playing pre-save: tiny circle pinned far right, never full-width,
+       never squeezes the title into wrapping (Come2myhouse stays one line) */
+    .now-text{flex:1 1 auto; min-width:0}
+    .now-text strong{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .presave-btn.now-presave{width:48px; height:48px; min-height:48px; flex:none;
       margin-left:auto; align-self:center; padding:0; border-radius:50%;
       font-size:0; box-shadow:none}
     .presave-btn.now-presave::after{content:"Pre-\A save"; white-space:pre-line;
-      font-size:11px; line-height:1.15; letter-spacing:.04em; text-align:center}
+      font-size:10px; line-height:1.15; letter-spacing:.04em; text-align:center}
     /* flat MySpace: no shadow boxes behind anything on phones */
     .panel,.nav-drawer,.btn-play,.btn-ghost,.chip[aria-pressed="true"],.pbtn-play,.presave-btn,
     .now-photo,.hero-links a:hover,.artist:hover,.service:hover,.social:hover,
