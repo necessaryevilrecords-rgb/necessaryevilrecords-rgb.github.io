@@ -1,0 +1,5 @@
+# assets/app.js is hand-maintained site code, not minified/generated.
+# One embedded spectrogram data line (130k chars) pushes its average line
+# length over Linguist's 110-char minified threshold, so GitHub excluded
+# it from language stats and CodeQL saw no JavaScript to scan.
+assets/app.js linguist-language=JavaScript -linguist-generated -linguist-vendored linguist-detectable
