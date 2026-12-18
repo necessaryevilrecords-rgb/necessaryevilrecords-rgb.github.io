@@ -813,7 +813,7 @@
     .hero-cta{flex-direction:column; align-items:center; gap:10px; margin-top:16px; width:100%}
     .hero-cta .btn{width:min(100%,340px); justify-content:center; min-height:52px; padding:10px 16px}
     .wrap{padding:18px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
-    .panel{margin-bottom:18px; box-shadow:5px 5px 0 rgba(0,0,0,.65); min-width:0}
+    .panel{margin-bottom:18px; box-shadow:none; min-width:0}
     .panel-head{padding:9px 12px; gap:6px 10px}
     .panel-head h2{font-size:24px; min-width:0; overflow-wrap:break-word}
     .panel-body{padding:16px 12px 18px; min-width:0}
@@ -855,6 +855,17 @@
     .player-foot .btn{justify-content:center; width:100%; text-align:center; font-size:17px; padding:10px 12px}
     .presave-row{flex-direction:column; align-items:stretch}
     .presave-btn{justify-content:center; width:100%}
+    /* Now Playing pre-save: little circle pinned far right, never full-width */
+    .now-text{flex:1 1 auto}
+    .presave-btn.now-presave{width:56px; height:56px; min-height:56px; flex:none;
+      margin-left:auto; align-self:center; padding:0; border-radius:50%;
+      font-size:0; box-shadow:none}
+    .presave-btn.now-presave::after{content:"Pre-\A save"; white-space:pre-line;
+      font-size:11px; line-height:1.15; letter-spacing:.04em; text-align:center}
+    /* flat MySpace: no shadow boxes behind anything on phones */
+    .panel,.nav-drawer,.btn-play,.btn-ghost,.chip[aria-pressed="true"],.pbtn-play,.presave-btn,
+    .now-photo,.hero-links a:hover,.artist:hover,.service:hover,.social:hover,
+    .friend-btns a:hover,.btn-play:hover,.pbtn-play:hover,.presave-btn:hover{box-shadow:none}
     /* about / services / top8 / socials */
     .profile-grid{gap:18px}
     .profile-pic{max-width:420px; margin:0 auto; width:100%}
@@ -898,7 +909,7 @@
   /* phones: compact pass — smaller boxes, pics top-aligned beside name */
   @media (max-width:768px){
     .wrap{padding-top:12px}
-    .panel{margin-bottom:14px; box-shadow:4px 4px 0 rgba(0,0,0,.65)}
+    .panel{margin-bottom:14px; box-shadow:none}
     .panel-head{padding:7px 10px}
     .panel-head h2{font-size:21px}
     .panel-body{padding:12px 10px 14px}

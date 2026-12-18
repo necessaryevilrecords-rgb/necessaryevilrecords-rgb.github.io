@@ -293,16 +293,34 @@
     audio.currentTime = 0;
     startAudio();
   }
+  var unlockingAudio = false;
   function startAudio() {
     var tr = currentTrack();
     loadCurrent();
     setState("▶ Loading…", false);
+    /* Mobile browsers only allow play() inside the tap itself. A .b64
+       preview still fetching would resolve after the tap ends and iOS
+       rejects that play() — so unlock the element synchronously with a
+       silent clip first, then swap in the real preview when it lands. */
+    if (/\.b64$/.test(tr.p) && !b64Cache[tr.p]) {
+      unlockingAudio = true;
+      audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+      var unlock = audio.play();
+      if (unlock && unlock.catch) unlock.catch(function() { unlockingAudio = false; });
+    }
     resolvePreview(tr, function(src){
+      unlockingAudio = false;
       if (currentTrack() !== tr) return;
       if (audio.getAttribute("src") !== src) audio.src = src;
       var pr = audio.play();
-      if (pr && pr.catch) pr.catch(function() {
-        setState("⚠ Preview didn't load — Open ↗ for the full song", false);
+      if (pr && pr.catch) pr.catch(function(err) {
+        if (err && err.name === "NotAllowedError") {
+          /* Autoplay blocked: re-arm first-tap so the next tap retries. */
+          if (window.nerResetFirstTap) window.nerResetFirstTap();
+          setState("▶ Tap Play to start", false);
+        } else {
+          setState("⚠ Preview didn't load — Open ↗ for the full song", false);
+        }
       });
     });
   }
@@ -373,6 +391,7 @@
     shuffleBag = sequence.reverse();
   }
   audio.addEventListener("ended", function() {
+    if (unlockingAudio) return; /* silent unlock clip, not a finished track */
     paintProgress();
     if (!shuffleBag.length) refillBag();
     var pick = shuffleBag.pop();
@@ -587,13 +606,19 @@
    control) starts the site music shuffled. Once the visitor picks the
    video instead, this is disarmed for good — clicks elsewhere must
    never start the music or stop the video. */
-(function(){var started=false;function go(e){if(started)return;if(window.nerVideoChosen){started=true;return;}var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,.chip,.pbtn,.seek,#mv-play-playlist");if(manual){started=true;return;}if(t&&t.closest&&t.closest("a,button"))return;started=true;if(window.nerShuffleStart)window.nerShuffleStart();var b=document.getElementById("btn-play");if(b)b.click();}
+(function(){var started=false;function go(e){if(started)return;if(window.nerVideoChosen){started=true;return;}var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,#btn-play,#btn-pause,#btn-stop,#mv-play-playlist");if(manual){started=true;return;}if(t&&t.closest&&t.closest("a,button,.roster .artist"))return;started=true;var b=document.getElementById("btn-play");if(b)b.click();}
 window.nerDisarmFirstTap=function(){started=true;};
+window.nerResetFirstTap=function(){if(!window.nerVideoChosen)started=false;};
 /* Click only, never pointerdown/touchstart: a finger landing on a
    button (or scrolling over the Music Videos facade) is not a choice
-   and must not pause/kill the site player or disarm first-tap. */
+   and must not pause/kill the site player or disarm first-tap.
+   No re-roll here: pickRandomStart already ran at load and preloaded
+   that preview, so play() fires inside this tap — re-rolling to an
+   unloaded track made mobile browsers block the async play().
+   Chips/seek/links/roster cards neither start nor disarm: browsing
+   first must not kill autoplay for the rest of the visit. */
 window.addEventListener("click",go);
-window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoChosen){started=false;if(window.nerShuffleStart)window.nerShuffleStart();}});})();
+window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoChosen){started=false;}});})();
 ;
 (function(){
   var mq=window.matchMedia("(max-width:768px)");
