@@ -519,24 +519,28 @@
     box-shadow:inset 0 10px 18px rgba(0,0,0,.92), inset 0 -6px 12px rgba(0,0,0,.8),
       inset 0 0 0 1px rgba(141,184,222,.12)}
   /* No top slot strip: at rest the bay is covered by the closed door. */
-  .mv-tape{position:absolute; z-index:2; left:9%; right:9%; top:5px; height:80px; border-radius:7px 7px 4px 4px;
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 10px));
+  /* VHS tape shell: wide black rectangle, square corners, hinged flap
+     along the bottom edge, printed VHS / T-120 marks on the shell. */
+  .mv-tape{position:absolute; z-index:2; left:4%; right:4%; top:5px; height:80px; border-radius:4px;
     background:linear-gradient(180deg,#232f40,#101722 58%,#090e15);
     border:1px solid #33465e;
     box-shadow:0 4px 10px rgba(0,0,0,.75), inset 0 1px 0 rgba(217,230,242,.25)}
   /* Tape label: text auto-fits (JS shrink-to-fit) and wraps to fill the
      whole sticker box — no overflow/clipping at any artist/track length. */
-  .mv-tape-sticker{position:absolute; left:7%; right:7%; top:6px; height:30px; padding:2px 8px;
+  .mv-tape-sticker{position:absolute; left:15%; right:15%; top:7px; height:32px; padding:2px 8px;
     display:flex; align-items:center; justify-content:center; transform:rotate(-.4deg); border-radius:2px;
-    background:linear-gradient(180deg,#f4f7fa,#e3eaf1); border:1px solid rgba(20,32,46,.18);
+    background:
+      linear-gradient(180deg,#c73e4e 0 3px,transparent 3px),
+      repeating-linear-gradient(180deg,transparent 0 10px,rgba(90,130,175,.28) 10px 11px),
+      linear-gradient(180deg,#f4f7fa,#e3eaf1); border:1px solid rgba(20,32,46,.18);
     color:#14202e; font-family:"VT323",monospace; font-size:21px; line-height:.92; letter-spacing:.03em;
     text-align:center; white-space:normal; overflow:hidden; overflow-wrap:break-word; word-break:break-word;
     box-shadow:0 1px 3px rgba(0,0,0,.55)}
-  /* VHS reels in cassette windows: dark tape pack ring around a white
+  /* VHS reels in their clear windows: dark tape pack ring around a white
      spoked hub with a center spindle — not plain circles. */
   .mv-tape{background:
-      radial-gradient(circle 23px at calc(18% + 15px) calc(100% - 23px), rgba(0,0,0,.90) 0 20px, rgba(141,184,222,.22) 21px, transparent 23px),
-      radial-gradient(circle 23px at calc(82% - 15px) calc(100% - 23px), rgba(0,0,0,.90) 0 20px, rgba(141,184,222,.22) 21px, transparent 23px),
+      radial-gradient(circle 23px at calc(11% + 15px) calc(100% - 23px), rgba(0,0,0,.90) 0 20px, rgba(141,184,222,.22) 21px, transparent 23px),
+      radial-gradient(circle 23px at calc(89% - 15px) calc(100% - 23px), rgba(0,0,0,.90) 0 20px, rgba(141,184,222,.22) 21px, transparent 23px),
       linear-gradient(180deg,#232f40,#101722 58%,#090e15)}
   .mv-tape .reel{position:absolute; bottom:8px; width:30px; height:30px; border-radius:50%;
     background:
@@ -555,20 +559,28 @@
     transform:translate(-50%,-50%); border-radius:50%;
     background:radial-gradient(circle at 35% 30%, #fff, #8fa9bf 55%, #33465e);
     box-shadow:0 0 0 1px rgba(0,0,0,.7)}
-  .mv-tape .reel.l{left:18%}
-  .mv-tape .reel.r{right:18%}
+  .mv-tape .reel.l{left:11%}
+  .mv-tape .reel.r{right:11%}
   /* Deck door: closed at rest. On arrow change it flips open, tape ejects
      (label readable), loads back in, and the door closes shut again. */
-  /* Cassette window strip + bottom grip ridges (label stays clean paper;
-     scanlines live only on the CRT screen, never on the tape). */
-  .mv-tape::before{content:""; position:absolute; left:12%; right:12%; top:42px; height:34px; z-index:0;
-    border-radius:5px; background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(8,14,22,.55));
-    border:1px solid rgba(141,184,222,.20); box-shadow:inset 0 4px 10px rgba(0,0,0,.9)}
-  .mv-tape::after{content:""; position:absolute; left:16%; right:16%; bottom:2px; height:5px; z-index:1;
-    background:repeating-linear-gradient(90deg,rgba(217,230,242,.28) 0 3px,transparent 3px 9px);
-    opacity:.55}
+  /* Two clear VHS reel windows (label stays clean paper; scanlines live
+     only on the CRT screen, never on the tape) + the hinged bottom flap
+     seam that runs the full width of a VHS shell. */
+  .mv-tape::before{content:""; position:absolute; left:6%; right:6%; top:43px; height:33px; z-index:0;
+    background:
+      linear-gradient(180deg,rgba(0,0,0,.78),rgba(8,14,22,.60)) left top/24% 100% no-repeat,
+      linear-gradient(180deg,rgba(0,0,0,.78),rgba(8,14,22,.60)) right top/24% 100% no-repeat;
+    filter:drop-shadow(0 0 0 rgba(141,184,222,.20))}
+  .mv-tape::after{content:""; position:absolute; left:0; right:0; bottom:0; height:9px; z-index:1;
+    border-top:1px solid rgba(217,230,242,.30); border-radius:0 0 4px 4px;
+    background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.55))}
+  /* Printed shell marks so it reads VHS at a glance. */
+  .mv-vhs-mark,.mv-vhs-t120{position:absolute; top:8px; z-index:2; color:#d9e6f2;
+    font-family:"Anton",Impact,sans-serif; letter-spacing:.14em; text-shadow:0 1px 0 rgba(0,0,0,.8)}
+  .mv-vhs-mark{left:12px; font-size:17px}
+  .mv-vhs-t120{right:12px; font-size:12px; padding-top:4px; color:var(--dim)}
   .mv-tape-sticker,.mv-tape .reel{z-index:2}
-  /* Closed cassette cover at rest (empty or loaded): a solid, opaque,
+  /* Closed VCR door at rest (empty or loaded): a solid, opaque,
      light-plastic VCR door that visibly covers the whole bay — raised
      front panel, hinge seam across the top, grip lip at the bottom.
      No dark window, no open slot, nothing transparent. It only flips
@@ -618,7 +630,10 @@
     .mv-vcr{grid-template-columns:minmax(0,1fr) 54px; gap:9px 12px; padding:10px 12px 12px}
     .mv-vcr-side{grid-column:2; grid-row:1}
     .mv-tape-bay{grid-column:1; height:82px}
-    .mv-tape{left:6%; right:6%; height:74px}
+    .mv-tape{left:3%; right:3%; height:74px}
+    .mv-tape-sticker{left:17%; right:17%}
+    .mv-vhs-mark{left:8px; font-size:14px}
+    .mv-vhs-t120{right:8px; font-size:10px}
     .mv-tape .reel{width:27px; height:27px; bottom:7px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -1110,7 +1125,7 @@
           </div>
         </div>
         <div class="mv-vcr is-empty" id="mv-vcr" aria-hidden="true">
-          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker"></span><i class="reel l"></i><i class="reel r"></i></div><div class="mv-deck-door"><span class="mv-door-label">VIDEO CASSETTE</span><span class="mv-door-grip"></span></div></div>
+          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-vhs-mark">VHS</span><span class="mv-vhs-t120">T-120</span><span class="mv-tape-sticker" id="mv-tape-sticker"></span><i class="reel l"></i><i class="reel r"></i></div><div class="mv-deck-door"><span class="mv-door-label">VHS</span><span class="mv-door-grip"></span></div></div>
           <div class="mv-vcr-side"><span>VCR</span><span class="mv-rec"></span></div>
         </div>
       </div>
@@ -1956,7 +1971,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
 
 <script>
 (function(){
-  /* Newest Music Videos: YouTube playlist in the CRT, cassette sticker
+  /* Newest Music Videos: YouTube playlist in the CRT, VHS label sticker
      shows the name of whatever video is playing. */
   var stage=document.getElementById("mv-stage");
   if(!stage)return;
@@ -2006,7 +2021,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   /* YouTube playlist in the CRT: click-to-play, shuffled random start,
      site music pauses on video play (and video pauses if music resumes). */
   var ytPlayer=null, ytStarted=false, currentVideoId="", titleFetchId="";
-  /* Cassette sticker shows the actual video playing: pull its title from
+  /* VHS label sticker shows the actual video playing: pull its title from
      the player whenever the video changes (start, auto-advance), eject
      the tape so the name is readable, then it loads back in. */
   function loadTape(){
