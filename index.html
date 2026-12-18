@@ -517,15 +517,16 @@
     box-shadow:0 4px 10px rgba(0,0,0,.75), inset 0 1px 0 rgba(217,230,242,.25)}
   /* Tape label: text auto-fits (JS shrink-to-fit) and wraps to fill the
      whole sticker box — no overflow/clipping at any artist/track length. */
-  .mv-tape-sticker{position:absolute; left:15%; right:15%; top:7px; height:32px; padding:2px 8px;
+  .mv-tape-sticker{position:absolute; left:11%; right:11%; top:8px; height:46px; padding:7px 14px 5px;
     display:flex; align-items:center; justify-content:center; transform:rotate(-.4deg); border-radius:2px;
     background:
       linear-gradient(180deg,#c73e4e 0 3px,transparent 3px),
-      repeating-linear-gradient(180deg,transparent 0 10px,rgba(90,130,175,.28) 10px 11px),
-      linear-gradient(180deg,#f4f7fa,#e3eaf1); border:1px solid rgba(20,32,46,.18);
-    color:#14202e; font-family:"VT323",monospace; font-size:21px; line-height:.92; letter-spacing:.03em;
-    text-align:center; white-space:normal; overflow:hidden; overflow-wrap:break-word; word-break:break-word;
+      linear-gradient(180deg,#f7f9fb,#e6ecf2); border:1px solid rgba(20,32,46,.18);
+    color:#14202e; font-family:"VT323",monospace; font-size:20px; line-height:1.02; letter-spacing:.01em;
+    text-align:center; overflow:hidden;
     box-shadow:0 1px 3px rgba(0,0,0,.55)}
+  .mv-tape-sticker-text{display:block; max-width:100%; white-space:normal; overflow-wrap:break-word;
+    text-wrap:balance}
   /* Deck door: closed at rest. On arrow change it flips open, tape ejects
      (label readable), loads back in, and the door closes shut again. */
   /* Hinged bottom flap seam that runs the full width of the shell.
@@ -591,7 +592,7 @@
     .mv-vcr-side{grid-column:2; grid-row:1}
     .mv-tape-bay{grid-column:1; height:82px}
     .mv-tape{left:3%; right:3%; height:74px}
-    .mv-tape-sticker{left:17%; right:17%}
+    .mv-tape-sticker{left:8%; right:8%; top:6px; height:44px; padding:6px 10px 4px}
     .mv-tape::before{right:9px; width:25px; height:20px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -1079,7 +1080,7 @@
           </div>
         </div>
         <div class="mv-vcr is-empty" id="mv-vcr" aria-hidden="true">
-          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker"></span></div><div class="mv-deck-door"><span class="mv-door-grip"></span></div></div>
+          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker"><span class="mv-tape-sticker-text" id="mv-tape-sticker-text"></span></span></div><div class="mv-deck-door"><span class="mv-door-grip"></span></div></div>
           <div class="mv-vcr-side"><span>VCR</span><span class="mv-rec"></span></div>
         </div>
       </div>
@@ -1934,9 +1935,23 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   var vcr=document.getElementById("mv-vcr");
   var tapeLabel=document.getElementById("mv-tape-label");
   var tapeSticker=document.getElementById("mv-tape-sticker");
+  var tapeStickerText=document.getElementById("mv-tape-sticker-text");
   var i=0, tapeTimer=null, labelTimer=null;
-  /* Shrink-to-fit: largest size that fits the whole label box, wrapping
-     as needed — long artist/track names never overflow or clip. */
+  /* Shrink-to-fit: measure the inner text against the sticker's padded
+     inner box (the old code measured the flex container itself, which
+     under-reported overflow and let long titles spill/clip sloppily).
+     Largest size that fits cleanly, wrapping balanced, never clipped. */
+  function fitSticker(){
+    if(!tapeSticker||!tapeStickerText||!tapeSticker.clientWidth)return;
+    var cs=getComputedStyle(tapeSticker);
+    var innerH=tapeSticker.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    var innerW=tapeSticker.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    var size=20;
+    tapeStickerText.style.fontSize=size+"px";
+    while(size>8.5&&(tapeStickerText.scrollHeight>innerH+1||tapeStickerText.scrollWidth>innerW+1)){
+      size-=.5; tapeStickerText.style.fontSize=size+"px";
+    }
+  }
   function fit(el,max,min){
     if(!el)return;
     var size=max; el.style.fontSize=size+"px";
@@ -1944,10 +1959,12 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
       size-=1; el.style.fontSize=size+"px";
     }
   }
-  function fitLabels(){ fit(tapeSticker,21,9); fit(tapeLabel,19,10); }
+  function fitLabels(){ fitSticker(); fit(tapeLabel,19,10); }
   function setLabel(label){
+    label=(label||"").replace(/\s+/g," ").trim();
     if(tapeLabel)tapeLabel.textContent=label;
-    if(tapeSticker)tapeSticker.textContent=label;
+    if(vcr&&label)vcr.classList.remove("is-empty");
+    if(tapeStickerText)tapeStickerText.textContent=label;
     fitLabels();
   }
   function show(n,loadTape){
