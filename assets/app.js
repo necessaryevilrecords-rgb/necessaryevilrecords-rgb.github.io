@@ -265,7 +265,12 @@
   function resolvePreview(tr, cb) {
     if (!/\.b64$/.test(tr.p)) { cb(tr.p); return; }
     if (b64Cache[tr.p]) { cb(b64Cache[tr.p]); return; }
-    fetch(tr.p).then(function(r){ return r.text(); }).then(function(t){
+    /* Reuse the head script's in-flight download of the opener preview. */
+    var early = window.__nerFirstPick;
+    var textP = (early && early.src === tr.p && early.text)
+      ? early.text
+      : fetch(tr.p).then(function(r){ return r.text(); });
+    textP.then(function(t){
       /* Blob URL, not a giant data: URI — iOS Safari frequently refuses
          or stalls on ~640KB data-URI audio, which broke the song player.
          A blob: URL streams like a real file and play() in the tap works. */
@@ -323,7 +328,7 @@
         if (err && err.name === "NotAllowedError") {
           /* Autoplay blocked: re-arm first-tap so the next tap retries. */
           if (window.nerResetFirstTap) window.nerResetFirstTap();
-          setState("▶ Tap Play to start", false);
+          setState("▶ Tap anywhere to start", false);
         } else {
           setState("⚠ Preview didn't load — Open ↗ for the full song", false);
         }
@@ -500,9 +505,17 @@
     try { last = sessionStorage.getItem("ner-last-start-artist"); } catch (e) {}
     var pool = keys.filter(function(k) { return k !== last; });
     if (!pool.length) pool = keys;
-    currentArtist = pool[Math.floor(Math.random() * pool.length)];
+    var early = window.__nerFirstPick;
+    if (early && !early.used && ARTISTS[early.artist] && ARTISTS[early.artist].tracks[early.index]) {
+      /* Opener was picked + preloading in <head> alongside the header. */
+      currentArtist = early.artist;
+      currentIndex = early.index;
+      early.used = true; /* keep .text for resolvePreview; later re-rolls pick fresh */
+    } else {
+      currentArtist = pool[Math.floor(Math.random() * pool.length)];
+      currentIndex = Math.floor(Math.random() * ARTISTS[currentArtist].tracks.length);
+    }
     browseArtist = currentArtist;
-    currentIndex = Math.floor(Math.random() * ARTISTS[currentArtist].tracks.length);
     try { sessionStorage.setItem("ner-last-start-artist", currentArtist); } catch (e) {}
     document.querySelectorAll(".chip").forEach(function(c) {
       c.setAttribute("aria-pressed", c.getAttribute("data-artist") === currentArtist ? "true" : "false");
@@ -515,6 +528,13 @@
   }
   window.nerShuffleStart = pickRandomStart;
   pickRandomStart();
+  /* Try to be playing as they hit the site. Browsers that allow it
+     (returning/engaged desktop) start now; the rest reject with
+     NotAllowedError, startAudio re-arms first-tap, and the first tap
+     anywhere starts the already-preloaded opener instantly. */
+  if (!(navigator.connection && navigator.connection.saveData) && !document.hidden) {
+    startAudio();
+  }
   /* ---- Label loop: Seth's clip, constant muted autoplay loop. The
      autoplay attribute starts it; play() retries cover phone webviews
      that hold off until the box scrolls into view. It rests while
