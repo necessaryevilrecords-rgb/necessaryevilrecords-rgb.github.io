@@ -337,6 +337,7 @@
   }
   function stopPlayback() {
     /* Stop = pause + back to zero. The player UI stays right where it is. */
+    if (window.__nerCancelMusicResume) window.__nerCancelMusicResume();
     audio.pause();
     try { audio.currentTime = 0; } catch (e) {}
     paintProgress();
@@ -344,6 +345,7 @@
   }
   document.getElementById("btn-play").addEventListener("click", startAudio);
   document.getElementById("btn-pause").addEventListener("click", function() {
+    if (window.__nerCancelMusicResume) window.__nerCancelMusicResume();
     audio.pause();
     setState(audio.currentTime > 0 ? "❚❚ Paused" : "■ Stopped", false);
   });
@@ -846,9 +848,29 @@
         .catch(function(){});
     }
   }
+  /* Video box click stops the music; pausing/ending the video resumes
+     it — but only if the music was actually playing when the video
+     took over. Music that never started stays off, and a manual
+     pause/stop while the video plays cancels the resume. */
+  var resumeMusicAfterVideo=false;
+  window.__nerCancelMusicResume=function(){resumeMusicAfterVideo=false;};
   function pauseSiteMusic(){
     var a=document.getElementById("audio");
-    if(a&&!a.paused)a.pause();
+    if(a&&!a.paused){resumeMusicAfterVideo=true;a.pause();}
+  }
+  function resumeSiteMusic(){
+    if(!resumeMusicAfterVideo)return;
+    resumeMusicAfterVideo=false;
+    var a=document.getElementById("audio");
+    if(!a||!a.paused||a.ended)return;
+    var pr=a.play();
+    if(pr&&pr.catch)pr.catch(function(){
+      /* Browser blocked resume (video pause inside the iframe is not
+         a page gesture): re-arm first tap/scroll so the next gesture
+         on the page starts the music instead of leaving it dead. */
+      window.nerVideoChosen=false;
+      if(window.nerResetFirstTap)window.nerResetFirstTap();
+    });
   }
   function setVideoPlaying(on){
     if(vcr)vcr.classList.toggle("is-playing",!!on);
@@ -920,9 +942,9 @@
             })();
           },
           onStateChange:function(e){
-            if(e.data===1){ytErrors=0;pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();captionsOff(e.target);extendQueueAtEnd();}
+            if(e.data===1){ytErrors=0;window.nerVideoChosen=true;if(window.nerDisarmFirstTap)window.nerDisarmFirstTap();pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();captionsOff(e.target);extendQueueAtEnd();}
             else if(e.data===3||e.data===5)syncVideoTitle();
-            else if(e.data===2)setVideoPlaying(false);
+            else if(e.data===2){setVideoPlaying(false);resumeSiteMusic();}
             else if(e.data===0){
               setVideoPlaying(false);
               /* End of the shuffled queue: deal a fresh shuffle and
@@ -937,7 +959,7 @@
                 var ids=sourceIds.length?sourceIds:null;
                 if(!ids){try{ids=ytPlayer.getPlaylist();}catch(err){}}
                 if(ids&&ids.length>1)loadShuffled(ids,endedId);
-                else{try{ytPlayer.playVideo();}catch(err){}}
+                else resumeSiteMusic();
               },300);
             }
           },
@@ -946,6 +968,7 @@
             /* Non-embeddable/removed video in Bangers: skip, don't die. */
             setVideoPlaying(false);
             if(++ytErrors<60&&ytPlayer&&ytPlayer.nextVideo){try{ytPlayer.nextVideo();}catch(err){}}
+            else resumeSiteMusic();
           }
         }
       });
