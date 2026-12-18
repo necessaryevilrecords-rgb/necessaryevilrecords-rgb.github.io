@@ -1977,7 +1977,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   /* YouTube playlist in the CRT: click-to-play, shuffled random start,
      site music pauses on video play (and video pauses if music resumes). */
   var ytPlayer=null, ytStarted=false, currentVideoId="", titleFetchId="";
-  var sourceIds=[], shuffleQueue=[];
+  var sourceIds=[], shuffleQueue=[], queueExtendedFor=0;
   /* Real shuffle: YouTube's setShuffle does not reorder an embedded
      playlist (it keeps playlist order), so build our own shuffled
      queue from the playlist IDs and hand THAT list to the player.
@@ -1993,7 +1993,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   function loadShuffled(ids,avoidFirst){
     if(!ytPlayer||!ids||!ids.length)return false;
     sourceIds=ids.slice();
-    shuffleQueue=shuffledIds(ids,avoidFirst);
+    shuffleQueue=shuffledIds(ids,avoidFirst); queueExtendedFor=0;
     try{ytPlayer.setLoop(false);}catch(err){}
     ytPlayer.loadPlaylist(shuffleQueue,0,0);
     return true;
@@ -2001,6 +2001,20 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   /* Tape label sticker shows the actual video playing: pull its title from
      the player whenever the video changes (start, auto-advance), eject
      the tape so the name is readable, then it loads back in. */
+  /* At the last video, extend the queue with a fresh shuffle (reloading
+     at the same index/time) so YouTube's next button still advances past
+     the end instead of dying there. Repeats across the wrap are allowed. */
+  function extendQueueAtEnd(){
+    if(!ytPlayer||!ytPlayer.getPlaylist||!sourceIds.length)return;
+    var ids=null,idx=-1;
+    try{ids=ytPlayer.getPlaylist();idx=ytPlayer.getPlaylistIndex();}catch(err){}
+    if(!ids||idx!==ids.length-1||queueExtendedFor===ids.length)return;
+    queueExtendedFor=ids.length;
+    var fresh=shuffledIds(sourceIds,ids[idx]);
+    shuffleQueue=ids.concat(fresh);
+    var t=0; try{t=ytPlayer.getCurrentTime()||0;}catch(err){}
+    try{ytPlayer.loadPlaylist(shuffleQueue,idx,t);}catch(err){}
+  }
   function loadTape(){
     if(!vcr)return;
     vcr.classList.remove("is-empty");
@@ -2099,7 +2113,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
             })();
           },
           onStateChange:function(e){
-            if(e.data===1){pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();captionsOff(e.target);}
+            if(e.data===1){pauseSiteMusic();setVideoPlaying(true);syncVideoTitle();captionsOff(e.target);extendQueueAtEnd();}
             else if(e.data===3||e.data===5)syncVideoTitle();
             else if(e.data===2)setVideoPlaying(false);
             else if(e.data===0){
@@ -2117,7 +2131,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
                 if(!ids){try{ids=ytPlayer.getPlaylist();}catch(err){}}
                 if(ids&&ids.length>1)loadShuffled(ids,endedId);
                 else{try{ytPlayer.playVideo();}catch(err){}}
-              },900);
+              },300);
             }
           },
           onApiChange:function(e){captionsOff(e.target);},
