@@ -268,10 +268,6 @@
   .btn-play:hover{transform:translate(-2px,-2px); box-shadow:9px 9px 0 var(--blue)}
   .btn-ghost{background:rgba(0,0,0,.65); color:var(--ice); border-color:var(--ice); box-shadow:6px 6px 0 rgba(120,170,220,.35)}
   .btn-ghost:hover{transform:translate(-2px,-2px); background:var(--ice); color:#000}
-  .scroll-cue{margin-top:auto; text-align:center; padding:16px 0 14px; text-decoration:none;
-    font-family:"VT323",monospace; font-size:21px; letter-spacing:.3em; text-transform:uppercase; color:var(--chrome);
-    text-shadow:0 2px 10px #000}
-  .scroll-cue span{display:block; font-size:30px; color:var(--ice)}
 
   /* Plain black spacer bar */
   .spacer-bar{height:40px; background:#000; position:relative; z-index:5}
@@ -813,7 +809,6 @@
     .logo-burst{width:min(94vw,560px)}
     .hero-cta{flex-direction:column; align-items:center; gap:10px; margin-top:16px; width:100%}
     .hero-cta .btn{width:min(100%,340px); justify-content:center; min-height:52px; padding:10px 16px}
-    .scroll-cue{padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px)); letter-spacing:.22em; font-size:19px}
     .wrap{padding:18px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
     .panel{margin-bottom:18px; box-shadow:5px 5px 0 rgba(0,0,0,.65); min-width:0}
     .panel-head{padding:9px 12px; gap:6px 10px}
@@ -1009,7 +1004,6 @@
     </div>
   </div>
 
-  <a class="scroll-cue" href="#roster">Scroll for the roster<span aria-hidden="true">⌄</span></a>
 </header>
 <!-- Logo glitch layers: same CSS, parsed after the header so the
      header itself paints first. -->
