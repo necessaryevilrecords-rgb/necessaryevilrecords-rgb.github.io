@@ -342,6 +342,10 @@
     .hero-top-left{align-self:stretch; justify-content:flex-start}
     .nav-burger{display:flex; flex:none; background:rgba(0,0,0,.55);
       border:1px solid rgba(141,184,222,.55)}
+    /* Top social links: all five on one bar on phone, never wrapping. */
+    .hero-links{flex-wrap:nowrap; gap:4px; width:100%}
+    .hero-links a{flex:1 1 auto; justify-content:center; white-space:nowrap;
+      padding:6px 4px; font-size:clamp(14px,4.4vw,18px); letter-spacing:0}
   }
 
   .wrap{max-width:1080px; margin:0 auto; padding:34px clamp(12px,3.5vw,28px) 10px}
