@@ -587,9 +587,12 @@
    control) starts the site music shuffled. Once the visitor picks the
    video instead, this is disarmed for good — clicks elsewhere must
    never start the music or stop the video. */
-(function(){var started=false;function go(e){if(started)return;if(window.nerVideoChosen){started=true;return;}started=true;var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,.chip,.pbtn,.seek,a,button");if(!manual&&window.nerShuffleStart)window.nerShuffleStart();var b=document.getElementById("btn-play");if(b&&!manual)b.click();}
+(function(){var started=false;function go(e){if(started)return;if(window.nerVideoChosen){started=true;return;}var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,.chip,.pbtn,.seek,#mv-play-playlist");if(manual){started=true;return;}if(t&&t.closest&&t.closest("a,button"))return;started=true;if(window.nerShuffleStart)window.nerShuffleStart();var b=document.getElementById("btn-play");if(b)b.click();}
 window.nerDisarmFirstTap=function(){started=true;};
-window.addEventListener("pointerdown",go);window.addEventListener("keydown",go);window.addEventListener("touchstart",go,{passive:true});
+/* Click only, never pointerdown/touchstart: a finger landing on a
+   button (or scrolling over the Music Videos facade) is not a choice
+   and must not pause/kill the site player or disarm first-tap. */
+window.addEventListener("click",go);
 window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoChosen){started=false;if(window.nerShuffleStart)window.nerShuffleStart();}});})();
 ;
 (function(){
@@ -869,7 +872,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   var facadeBtn=document.getElementById("mv-play-playlist");
   if(facadeBtn){
     /* Keep the tap from also triggering the site player's first-tap shuffle */
-    facadeBtn.addEventListener("pointerdown",function(e){e.stopPropagation();chooseVideo();pauseSiteMusic();});
+    facadeBtn.addEventListener("pointerdown",function(e){e.stopPropagation();}); /* touch/scroll-over only: chooseVideo+pause happen in startPlaylist on actual click */
     facadeBtn.addEventListener("click",startPlaylist);
   }
   var siteAudio=document.getElementById("audio");
