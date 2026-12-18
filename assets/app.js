@@ -839,14 +839,14 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
       ytPlayer=new YT.Player("mv-yt",{
         width:"100%",height:"100%",
         host:"https://www.youtube-nocookie.com",
-        playerVars:{listType:"playlist",list:"PLMDtfu-mFcuM",autoplay:0,rel:0,playsinline:1,loop:0,cc_load_policy:0},
+        playerVars:{listType:"playlist",list:"PLCnN5dsAxkm8",autoplay:0,rel:0,playsinline:1,loop:0,cc_load_policy:0},
         events:{
           onReady:function(e){
             captionsOff(e.target);
             /* Wait for the playlist IDs, then load them back in
                shuffled order (random start = first of the shuffle).
                Playlist additions are picked up because IDs are read
-               fresh from PLMDtfu-mFcuM on every start. */
+               fresh from PLCnN5dsAxkm8 on every start. */
             var tries=0;
             (function grab(){
               var ids=null;
