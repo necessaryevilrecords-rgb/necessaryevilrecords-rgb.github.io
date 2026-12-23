@@ -974,6 +974,59 @@
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
     .reveal{transform:none}
   }
+
+  /* Android / old WebView (Galaxy S7): plain-CSS fallbacks.
+     min()/clamp()/dvh/svh/inset/aspect-ratio/flex-gap are unsupported in
+     old Android WebView, which collapsed the hero, logo, drawer and
+     video frames. Values below use only px/vw/vh so layout holds there;
+     modern phones keep the same look. CSS only, no JS/content change. */
+  @media (max-width:768px){
+    html,body{overflow-x:hidden; width:100%; max-width:100%}
+    body{padding-bottom:0}
+    .scanlines,.vignette,.grunge-bg,.grunge-dim,.nav-scrim{
+      top:0; right:0; bottom:0; left:0; width:100%; height:100%}
+    .hero{min-height:100vh; width:100%}
+    .hero-art,.hero-grille,.hero-tube,.hero::after{top:0; right:0; bottom:0; left:0}
+    .hero-noise{top:-48px; right:-48px; bottom:-48px; left:-48px}
+    .hero-top{padding:10px 12px 4px}
+    .hero-links a{font-size:16px; margin:0 2px}
+    .hero-kicker{font-size:19px}
+    .logo-burst{width:94vw; max-width:560px}
+    .hero-cta .btn{width:100%; max-width:340px; margin:0 0 10px}
+    .nav-drawer{width:86vw; max-width:340px; height:100%}
+    .wrap{padding:12px 12px 6px; width:100%}
+    .panel-head h2{font-size:21px}
+    .panel-body{padding:12px 10px 14px}
+    .artist{grid-template-columns:76px 1fr; margin-bottom:10px}
+    .artist h3{font-size:27px}
+    .artist .links a{margin:0 5px 5px 0}
+    .mv-thumb{height:200px; padding:18px 12px}
+    .mv-thumb>img,.mv-thumb iframe,.mv-facade,.mv-thumb::before,.mv-thumb::after{top:0; right:0; bottom:0; left:0}
+    .mv-thumb-title{font-size:26px}
+    .now-text strong{font-size:25px}
+    .video-frame{height:0; padding-top:56.25%}
+    .video-frame video,.video-frame iframe{top:0; right:0; bottom:0; left:0}
+    .profile-pic img{height:auto}
+    .top8 .face{height:110px}
+    .top8 .face img{top:0; right:0; bottom:0; left:0}
+    .artist-chips .chip{margin:0 3px 6px}
+    .player-controls .pbtn{margin:0 3px}
+    .track{width:100%}
+    .seek-track{width:100%}
+    .seek-fill{top:0; bottom:0; left:0}
+    table.details{width:100%}
+    .socials,.services,.top8,.profile-grid{width:100%}
+    .cta-row .btn{width:100%; max-width:360px; margin-bottom:10px}
+    .friend-btns a{margin:0 4px 8px}
+    footer{padding:4px 16px 34px}
+    footer img{width:80vw; max-width:380px}
+  }
+  @media (max-width:430px){
+    .hero-links a{font-size:14px; padding:6px 2px}
+    .artist{grid-template-columns:70px 1fr}
+    .artist h3{font-size:25px}
+    .top8 .face{height:96px}
+  }
 </style>
 </head>
 <body>
