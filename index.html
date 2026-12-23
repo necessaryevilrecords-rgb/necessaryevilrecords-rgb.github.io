@@ -1027,6 +1027,90 @@
     .artist h3{font-size:25px}
     .top8 .face{height:96px}
   }
+
+  /* S7/NERV1 pass 2 (Dec 22): PR #2 covered only part of the sheet.
+     Factory-reset S7 WebView is old Chrome: it drops clamp()/min()/
+     inset/aspect-ratio/dvh, flex gap, color-mix and place-items, and
+     the logo glitch layers live in a second <style> block in <body>
+     that PR #2 never touched. Everything below is plain px/%/vw/vh
+     inside the phone breakpoint only; desktop and JS untouched. */
+  @media (max-width:768px){
+    html,body{overflow-x:hidden; max-width:100%}
+    body{padding-bottom:0}
+    /* hero top bar: five nowrap social links overflowed 360px */
+    .hero-top{padding:10px 8px 4px}
+    .hero-links{flex-wrap:wrap; width:100%}
+    .hero-links a{flex:1 1 30%; min-width:0; margin:0 2px 4px; padding:6px 2px;
+      font-size:15px; letter-spacing:0; text-align:center; white-space:nowrap}
+    .hero-mid{padding:8px 10px 0; width:100%}
+    .logo-burst{width:94vw; max-width:560px}
+    .logo-wrap::before,.logo-wrap::after,.logo-slice{
+      top:0; right:0; bottom:0; left:0; width:100%; height:100%}
+    .hero-rollbar{left:0; right:0}
+    .hero-cta .btn{width:100%; max-width:340px; margin:0 auto 10px}
+    /* absolute layers that used inset: and collapsed */
+    .mv-deck-door{top:-1px; right:-1px; bottom:-1px; left:-1px}
+    .mv-facade{padding:16px 10px; text-align:center}
+    .mv-play{line-height:56px; text-align:center}
+    .mv-meta b::before{margin-right:8px}
+    .mv-knobs i{margin-left:8px}
+    .mv-vcr{grid-template-columns:minmax(0,1fr) 54px}
+    .mv-vcr-side>*{margin-bottom:5px}
+    /* flex/grid gap is dropped on old WebView: margins carry spacing */
+    .panel-head>*{margin-right:8px}
+    .artist .photo{margin-right:10px}
+    .now-photo{margin-right:10px}
+    .track>*{margin-right:8px}
+    .track .t{margin-right:0}
+    .social .glyph{margin-right:12px; flex:none}
+    .presave-row>*{margin-bottom:8px}
+    .deck-top>*{margin-right:10px}
+    .player-foot>*{margin-bottom:10px}
+    .roster .artist{margin-bottom:10px}
+    .services .service,.socials .social{margin-bottom:10px}
+    .top8 .cell{margin:0 4px 8px}
+    .friend-btns a{margin:0 4px 8px; line-height:50px}
+    .artist-chips .chip{margin:0 3px 6px}
+    .player-controls .pbtn{margin:0 3px}
+    .nav-drawer-links a{padding-right:4px}
+    .nav-burger span{margin:3px auto}
+    /* clamp() type that fell back to inherited size */
+    .quote{font-size:26px}
+    .presave-row .who{font-size:22px}
+    .contact-band .mail{font-size:20px; word-break:break-all}
+    .cta-mail{font-size:19px}
+    .cta-mail a{white-space:normal; word-break:break-all}
+    /* color-mix background invalidated the whole declaration */
+    .top8 .face{background:#0a1018}
+    .profile-pic img{width:100%; height:auto}
+    .video-frame{height:0; padding-top:56.25%}
+    .video-frame video,.video-frame iframe{top:0; right:0; bottom:0; left:0;
+      width:100%; height:100%}
+    img,video,iframe,canvas,table{max-width:100%}
+    .wrap,.panel,.mv-card,.mv-carousel{max-width:100%}
+  }
+  @media (max-width:430px){
+    .hero-links a{font-size:14px; flex-basis:30%}
+    .quote{font-size:23px}
+    .mv-thumb{height:190px}
+  }
+  /* Old WebView only (no aspect-ratio): kill the heavy paint work that
+     makes the S7 tear/jank -- glitch transforms, blend modes, filters,
+     backdrop blur, fixed animated background. Modern phones unchanged. */
+  @supports not (aspect-ratio:1){
+    @media (max-width:768px){
+      .grunge-bg{display:none}
+      .scanlines,.vignette,.hero-noise,.hero-rollbar{display:none}
+      .hero-art,.hero-grille,.hero-tube,.logo-wrap,.logo-wrap img,
+      .logo-wrap::before,.logo-wrap::after,.logo-slice,
+      .mv-thumb,.mv-thumb::before,.mv-thumb::after,.online-banner{
+        animation:none}
+      .logo-wrap::before,.logo-wrap::after,.logo-slice{opacity:0}
+      .logo-wrap img,footer img{mix-blend-mode:normal; filter:none}
+      .nav{backdrop-filter:none}
+      .reveal{transform:none}
+    }
+  }
 </style>
 </head>
 <body>
