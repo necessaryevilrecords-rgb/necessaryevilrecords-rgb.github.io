@@ -464,17 +464,17 @@
   @keyframes mv-breathe{0%,100%{filter:brightness(1)} 50%{filter:brightness(1.07)}}
   @keyframes mv-roll{from{background-position:0 -120%,0 0,0 0} to{background-position:0 220%,0 0,0 0}}
   @keyframes mv-flicker{0%,100%{opacity:1} 91%{opacity:1} 92%{opacity:.74} 93%{opacity:1} 96%{opacity:.88} 97%{opacity:1}}
-  .mv-play{width:56px; height:56px; display:grid; place-items:center; margin:0 auto 10px;
-    font-size:22px; color:var(--pale); background:rgba(3,10,18,.66);
+  .mv-play{width:56px; height:56px; display:grid; place-items:center; margin:0 auto;
+    background:rgba(3,10,18,.66);
     border:2px solid var(--ice); border-radius:50%;
     box-shadow:0 0 18px rgba(141,184,222,.55), inset 0 0 14px rgba(96,144,190,.40)}
-  .mv-thumb-title{display:block; font-family:"Anton",Impact,sans-serif; font-weight:400;
-    font-size:clamp(24px,4.6vw,38px); letter-spacing:.05em; text-transform:uppercase;
-    line-height:1.05; color:#fff; overflow-wrap:break-word;
-    text-shadow:2px 0 rgba(255,60,80,.5), -2px 0 rgba(70,200,255,.55), 0 0 16px rgba(141,184,222,.7)}
-  .mv-thumb-sub{display:block; margin-top:6px; font-family:"VT323",monospace; font-size:18px;
-    letter-spacing:.16em; text-transform:uppercase; color:var(--ice);
-    text-shadow:0 0 12px rgba(141,184,222,.8)}
+  .mv-play::before{content:""; display:block; width:0; height:0; margin:0 auto; transform:translateX(3px);
+    border-top:11px solid transparent; border-bottom:11px solid transparent;
+    border-left:18px solid var(--pale);
+    filter:drop-shadow(0 0 6px rgba(141,184,222,.8))}
+  .play-tri{width:0; height:0; flex:none;
+    border-top:7px solid transparent; border-bottom:7px solid transparent;
+    border-left:12px solid currentColor}
   /* Bezel strip under the screen: power LED, title, knobs */
   .mv-meta{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
     gap:4px 14px; padding:9px 64px 11px 4px}
@@ -601,7 +601,7 @@
     #music-videos{margin-top:0}
     .mv-card{padding:10px 10px 0}
     .mv-thumb{aspect-ratio:16/10; border-radius:16px/21px}
-    .mv-play{width:48px; height:48px; font-size:19px; margin-bottom:8px}
+    .mv-play{width:48px; height:48px}
     .mv-meta{padding:8px 56px 10px 2px}
     .mv-meta b{font-size:15px}
     .mv-knobs i{width:16px; height:16px}
@@ -1002,8 +1002,7 @@
     .artist .links a{margin:0 5px 5px 0}
     .mv-thumb{height:200px; padding:18px 12px}
     .mv-thumb>img,.mv-thumb iframe,.mv-facade,.mv-thumb::before,.mv-thumb::after{top:0; right:0; bottom:0; left:0}
-    .mv-thumb-title{font-size:26px}
-    .now-text strong{font-size:25px}
+      .now-text strong{font-size:25px}
     .video-frame{height:0; padding-top:56.25%}
     .video-frame video,.video-frame iframe{top:0; right:0; bottom:0; left:0}
     .profile-pic img{height:auto}
@@ -1176,7 +1175,7 @@
       <span class="logo-slice s4" aria-hidden="true"></span>
     </div></div>
     <div class="hero-cta">
-      <a class="btn btn-play" href="#roster">▶&nbsp; Meet the roster</a>
+      <a class="btn btn-play" href="#roster"><span class="play-tri" aria-hidden="true"></span>Meet the roster</a>
       <a class="btn btn-ghost" href="#player">Now playing ↓</a>
     </div>
   </div>
@@ -1244,11 +1243,7 @@
               <div class="mv-thumb is-placeholder" id="mv-screen">
                 <div id="mv-yt"></div>
                 <button type="button" class="mv-facade" id="mv-play-playlist" aria-label="Play the Necessary Evil Records YouTube playlist">
-                  <span>
-                    <span class="mv-play" aria-hidden="true">&#9654;</span>
-                    <span class="mv-thumb-title">Music Videos</span>
-                    <span class="mv-thumb-sub">Tap to play &middot; shuffled</span>
-                  </span>
+                  <span class="mv-play" aria-hidden="true"></span>
                 </button>
               </div>
               <div class="mv-meta"><span class="mv-knobs" aria-hidden="true"><i></i><i></i></span><span>YouTube Playlist</span></div>
