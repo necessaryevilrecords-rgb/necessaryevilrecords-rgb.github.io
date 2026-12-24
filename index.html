@@ -1125,8 +1125,11 @@
     .nav-burger{display:flex}
     .nav-drawer,.nav-scrim{display:block}
     .hero{min-height:100vh}
-    /* top social links: all five on one row, never wrapping */
-    .hero-links{flex-wrap:nowrap; gap:4px; width:100%}
+    /* social links on same row as hamburger, right next to it */
+    .hero-top{flex-direction:row; flex-wrap:nowrap; align-items:center;
+      justify-content:flex-start; gap:8px}
+    .hero-top-left{flex:none; align-self:center}
+    .hero-links{flex-wrap:nowrap; gap:4px; width:auto; flex:1 1 auto; min-width:0}
     .hero-links a{flex:1 1 0; min-width:0; margin:0; justify-content:center;
       white-space:nowrap; padding:6px 2px; font-size:16px; letter-spacing:0}
     .profile-grid,.services,.socials,.top8,.friend-btns{grid-template-columns:1fr}
