@@ -141,12 +141,10 @@
     box-shadow:4px 4px 0 var(--blue); transform:translate(-2px,-2px)}
   .hero-mid{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
     text-align:center; padding:1vh 16px 0}
-  /* Random signal-loss bursts (JS) tear ONLY the logo. The kicker, the
-     independent-label line, and the CTA links never move. */
+  /* Random signal-loss bursts (JS) tear ONLY the logo. The CTA links
+     never move. No kicker text sits above the animated header. */
   .logo-burst{width:min(860px,92vw); margin:0 auto; transition:transform .05s steps(2)}
   .hero.burst .logo-burst{transform:translate(var(--bx,0),var(--by,0)) skewX(var(--bsk,0deg)) scale(var(--bsc,1))}
-  .hero-kicker{font-family:"VT323",monospace; font-size:clamp(18px,3.4vw,26px); letter-spacing:.3em;
-    color:var(--ice); text-transform:uppercase; text-shadow:0 0 14px rgba(120,170,220,.8); margin:0 0 4px}
   .logo-wrap{position:relative; width:100%;
     animation:logojitter 2.9s steps(1) infinite}
   .logo-wrap img{width:100%; height:auto; display:block; mix-blend-mode:screen; opacity:.97;
@@ -398,6 +396,9 @@
     box-shadow:none; transform:none; color:#fff}
   .game-actions>button#game-close.game-close:focus-visible{
     outline:none; text-decoration:underline; text-underline-offset:3px}
+  /* Hidden must win over the ID-specificity display:inline-flex above:
+     Close is visible only while the game is open/fullscreen. */
+  .game-actions>button#game-close.game-close[hidden]{display:none !important}
   /* Phone landscape while the game is open: iPhone Safari does not give
      reliable element fullscreen on rotate, so the open game becomes a
      fixed full-viewport black layer. Rotating back to portrait removes
@@ -880,7 +881,6 @@
     .hero-links{justify-content:center; gap:6px}
     .hero-links a{min-height:44px; padding:8px 12px; font-size:18px}
     .hero-mid{padding:8px 14px 0; width:100%}
-    .hero-kicker{letter-spacing:.18em; font-size:19px}
     .logo-burst{width:min(94vw,560px)}
     .hero-cta{flex-direction:column; align-items:center; gap:10px; margin-top:16px; width:100%}
     .hero-cta .btn{width:min(100%,340px); justify-content:center; min-height:52px; padding:10px 16px}
@@ -1062,7 +1062,6 @@
     .hero-noise{top:-48px; right:-48px; bottom:-48px; left:-48px}
     .hero-top{padding:10px 12px 4px}
     .hero-links a{font-size:16px; margin:0 2px}
-    .hero-kicker{font-size:19px}
     .logo-burst{width:94vw; max-width:560px}
     .hero-cta .btn{width:100%; max-width:340px; margin:0 0 10px}
     .nav-drawer{width:86vw; max-width:340px; height:100%}
