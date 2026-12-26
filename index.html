@@ -350,29 +350,34 @@
   #spec{flex:1 1 160px; min-width:0; max-width:460px; height:34px; margin-left:10px; display:block}
   @media (max-width:560px){ #spec{height:26px; flex-basis:110px; margin-left:4px} }
   .panel-body{padding:20px clamp(14px,3.5vw,26px) 24px}
-  /* ---------- game thumbnail (3:2 = game frame; tap-to-load replaces it in place) ---------- */
+  /* ---------- game thumbnail: standalone, no panel/header/border ----------
+     Just the thumbnail box (3:2 = game frame; tap-to-load replaces it in
+     place) with one centered line under it. */
+  .game-section{margin:0 0 26px}
   .game-frame{position:relative; width:100%; max-width:100%; aspect-ratio:3/2;
-    overflow:hidden; border:2px solid var(--line); background:#03070d}
+    overflow:hidden; border:0; background:transparent}
+  /* Old Android WebView fallback: no aspect-ratio support */
+  @supports not (aspect-ratio:3/2){
+    .game-frame{height:0; padding-top:66.6667%}
+  }
   .game-thumb{position:absolute; inset:0; display:block; width:100%; height:100%; padding:0;
     overflow:hidden; border:0; background:#03070d; cursor:pointer; touch-action:manipulation;
     -webkit-tap-highlight-color:transparent}
   .game-thumb[hidden],.game-stage[hidden],.game-close[hidden]{display:none}
   .game-thumb:focus-visible,.game-close:focus-visible{outline:3px solid var(--ice); outline-offset:3px}
   .game-thumb img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
-  .game-thumb-play{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:72px; height:72px; display:grid; place-items:center;
-    background:rgba(3,10,18,.66); border:2px solid var(--ice); border-radius:50%;
-    box-shadow:0 0 18px rgba(141,184,222,.55), inset 0 0 14px rgba(96,144,190,.40)}
-  .game-thumb-play::before{content:""; display:block; transform:translateX(4px);
-    border-top:14px solid transparent; border-bottom:14px solid transparent;
-    border-left:23px solid var(--pale); filter:drop-shadow(0 0 6px rgba(141,184,222,.8))}
   .game-stage{position:absolute; inset:0; width:100%; height:100%; background:#03070d}
   .game-stage iframe{position:absolute; inset:0; display:block; width:100%; height:100%;
     max-width:100%; border:0; background:#03070d}
   .game-actions{display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
-    gap:8px 14px; margin:12px 0 0}
-  .game-thumb-caption{margin:0; text-align:center; font-family:"VT323",monospace;
-    font-size:20px; letter-spacing:.12em; text-transform:uppercase; color:var(--pale)}
+    gap:8px 14px; margin:10px 0 0}
+  .game-thumb-caption{display:block; width:100%; min-height:44px; margin:0; padding:8px 12px;
+    border:0; background:transparent; cursor:pointer; text-align:center;
+    font-family:"VT323",monospace; font-size:22px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--pale);
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+  .game-thumb-caption[hidden]{display:none}
+  .game-thumb-caption:focus-visible{outline:3px solid var(--ice); outline-offset:3px}
   .game-close{min-height:44px; padding:6px 14px; border:1px solid var(--ice);
     background:rgba(3,10,18,.72); color:var(--pale); cursor:pointer;
     font-family:"VT323",monospace; font-size:19px; letter-spacing:.1em; text-transform:uppercase;
@@ -1276,24 +1281,21 @@
   <!-- ============ DEFEAT THE INDUSTRY (game) ============ -->
   <!-- Approved v6 thumbnail. The hosted game is created only after a tap,
        so its 6.4MB page never preloads with the website. -->
-  <section class="panel reveal" id="game" aria-labelledby="game-h">
-    <div class="panel-head"><h2 id="game-h">Defeat the Industry</h2><span class="tag">Click to play</span></div>
-    <div class="panel-body">
-      <div class="game-frame" id="game-frame">
-        <button class="game-thumb" id="game-thumb" type="button"
-          aria-label="Click here to play Defeat the Industry" aria-describedby="game-thumb-caption"
-          aria-controls="game-stage" aria-expanded="false">
-          <img src="assets/defeat-the-industry-thumbnail.svg" width="1440" height="960"
-            alt="Defeat the Industry — the Necessary Evil Records crew facing Azazel in the mansion" />
-          <span class="game-thumb-play" aria-hidden="true"></span>
-        </button>
-        <div class="game-stage" id="game-stage" hidden></div>
-      </div>
-      <div class="game-actions">
-        <p class="game-thumb-caption" id="game-thumb-caption" aria-live="polite">Click here to play Defeat the Industry</p>
-        <button class="game-close" id="game-close" type="button" hidden
-          aria-label="Close Defeat the Industry and return to the thumbnail">Close game</button>
-      </div>
+  <section class="game-section reveal" id="game" aria-label="Defeat the Industry game">
+    <div class="game-frame" id="game-frame">
+      <button class="game-thumb" id="game-thumb" type="button"
+        aria-label="Click here to play" aria-controls="game-stage" aria-expanded="false">
+        <img src="assets/defeat-the-industry-thumbnail.svg" width="1440" height="960"
+          alt="Defeat the Industry — the Necessary Evil Records crew facing Azazel in the mansion"
+          decoding="async" fetchpriority="high" />
+      </button>
+      <div class="game-stage" id="game-stage" hidden></div>
+    </div>
+    <div class="game-actions">
+      <button class="game-thumb-caption" id="game-thumb-caption" type="button"
+        aria-controls="game-stage" aria-expanded="false">Click here to play</button>
+      <button class="game-close" id="game-close" type="button" hidden
+        aria-label="Close Defeat the Industry and return to the thumbnail">Close game</button>
     </div>
   </section>
 
@@ -1616,7 +1618,7 @@
        the old hero-cover pause left it stopped — so resume on every signal
        plus a watchdog, and restart manually if "ended" ever fires. */
     var resumeGrunge = function() {
-      if (!window.__nerVideoPlaying && !document.hidden && (grunge.paused || grunge.ended)) grungePlay();
+      if (!window.__nerVideoPlaying && !window.nerGameOpen && !document.hidden && (grunge.paused || grunge.ended)) grungePlay();
     };
     /* YouTube playback fades the animated background to black and pauses
        the loop; pause/end restores it. Restore is briefly debounced so a
@@ -1632,6 +1634,10 @@
           if (window.__nerVideoPlaying && !grunge.paused) grunge.pause();
         }, 950);
       } else {
+        /* Game open reuses this exact black/static state; a YouTube
+           pause event from pausing the video for the game must not
+           restore the animated background underneath it. */
+        if (window.nerGameOpen) return;
         clearTimeout(bgFadeTimer);
         clearTimeout(bgRestoreTimer);
         bgRestoreTimer = setTimeout(function() {
@@ -2098,6 +2104,7 @@
       labelLoop.pause();
     } else {
       var loopPlay = function() {
+        if (window.nerGameOpen) return;
         labelLoop.muted = true;
         var p = labelLoop.play();
         if (p && p.catch) p.catch(function() {});
@@ -2407,6 +2414,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     if(vcr)vcr.classList.toggle("is-playing",!!on);
     if(window.__nerSetVideoPlaying)window.__nerSetVideoPlaying(on);
     else{
+      if(!on&&window.nerGameOpen)return;
       document.body.classList.toggle("yt-playing",!!on);
       var g=document.getElementById("grunge-bg");
       if(g&&on&&!g.paused)g.pause();
@@ -2565,7 +2573,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     if(!v||v.dataset.b64Loaded)return; v.dataset.b64Loaded="1";
     fetch(v.getAttribute("data-b64")).then(function(r){return r.text();}).then(function(t){
       v.src="data:video/mp4;base64,"+t.replace(/\s+/g,"");
-      if(play&&!reduced&&!window.__nerVideoPlaying){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}
+      if(play&&!reduced&&!window.__nerVideoPlaying&&!window.nerGameOpen){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}
     }).catch(function(){});
   }
   var grunge=document.getElementById("grunge-bg");
@@ -2586,6 +2594,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
 /* Defeat the Industry tap-to-load: no iframe or game request exists until
    the thumbnail is tapped. Closing removes the iframe, stopping its audio. */
 (function(){
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var thumb=document.getElementById("game-thumb");
   var stage=document.getElementById("game-stage");
   var caption=document.getElementById("game-thumb-caption");
@@ -2602,7 +2611,20 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     if(window.nerDisarmFirstTap)window.nerDisarmFirstTap();
     if(window.nerPauseVideoForGame)window.nerPauseVideoForGame();
     pauseSiteMusic();
-    caption.textContent="Loading Defeat the Industry…";
+    /* Everything else straight-pauses while the game plays: reuse the
+       exact YouTube-playing background state (animated grunge loop
+       fades to plain black/static and pauses) for the whole time the
+       game is open, and pause the label loop clip too. */
+    if(window.__nerSetVideoPlaying)window.__nerSetVideoPlaying(true);
+    else{
+      document.body.classList.add("yt-playing");
+      var g=document.getElementById("grunge-bg");
+      if(g&&!g.paused)g.pause();
+    }
+    var loop=document.getElementById("label-loop");
+    if(loop&&!loop.paused)loop.pause();
+    caption.hidden=true;
+    caption.setAttribute("aria-expanded","true");
     iframe=document.createElement("iframe");
     iframe.src="https://defeat-the-industry.pages.dev/";
     iframe.title="Defeat the Industry game";
@@ -2611,10 +2633,6 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     iframe.setAttribute("allowfullscreen","");
     iframe.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
     iframe.setAttribute("scrolling","no");
-    iframe.addEventListener("load",function(){
-      if(iframe&&stage.contains(iframe))
-        caption.textContent="Defeat the Industry is playing";
-    });
     stage.appendChild(iframe);
     stage.hidden=false;
     thumb.hidden=true;
@@ -2628,15 +2646,24 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     iframe=null;
     window.nerGameOpen=false;
     try{old.src="about:blank";}catch(e){}
+    /* Restore the animated background (same debounced restore as a
+       video pause/end). Site music and the music video stay paused;
+       nothing auto-resumes over or after the game. */
+    if(window.__nerSetVideoPlaying)window.__nerSetVideoPlaying(false);
+    else document.body.classList.remove("yt-playing");
+    var loop=document.getElementById("label-loop");
+    if(loop&&loop.paused&&!reduced){loop.muted=true;var lp=loop.play();if(lp&&lp.catch)lp.catch(function(){});}
     old.remove();
     stage.hidden=true;
     thumb.hidden=false;
     thumb.setAttribute("aria-expanded","false");
     closeBtn.hidden=true;
-    caption.textContent="Click here to play Defeat the Industry";
+    caption.hidden=false;
+    caption.setAttribute("aria-expanded","false");
     try{thumb.focus({preventScroll:true});}catch(e){}
   }
   thumb.addEventListener("click",openGame);
+  caption.addEventListener("click",openGame);
   closeBtn.addEventListener("click",closeGame);
 })();
 </script>
