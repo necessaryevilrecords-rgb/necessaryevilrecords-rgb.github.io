@@ -378,11 +378,25 @@
     touch-action:manipulation; -webkit-tap-highlight-color:transparent}
   .game-thumb-caption[hidden]{display:none}
   .game-thumb-caption:focus-visible{outline:3px solid var(--ice); outline-offset:3px}
-  .game-close{min-height:44px; padding:6px 14px; border:1px solid var(--ice);
-    background:rgba(3,10,18,.72); color:var(--pale); cursor:pointer;
+  .game-close{min-height:44px; padding:6px 8px; border:0; background:transparent;
+    box-shadow:none; color:var(--pale); cursor:pointer;
     font-family:"VT323",monospace; font-size:19px; letter-spacing:.1em; text-transform:uppercase;
     touch-action:manipulation; -webkit-tap-highlight-color:transparent}
-  .game-close:hover{border-color:var(--pale); color:#fff}
+  .game-close:hover{color:#fff}
+  /* Phone landscape while the game is open: iPhone Safari does not give
+     reliable element fullscreen on rotate, so the open game becomes a
+     fixed full-viewport black layer. Rotating back to portrait removes
+     the class and returns it to the inline spot. */
+  body.ner-game-fullscreen{overflow:hidden}
+  body.ner-game-fullscreen .game-section{position:fixed; inset:0; z-index:9999;
+    margin:0; background:#000}
+  body.ner-game-fullscreen .game-frame{width:100vw; height:100vh; height:100dvh;
+    max-width:none; aspect-ratio:auto; padding-top:0; background:#000}
+  body.ner-game-fullscreen .game-actions{position:absolute; left:0; right:0;
+    bottom:max(2px,env(safe-area-inset-bottom)); z-index:2; margin:0;
+    pointer-events:none}
+  body.ner-game-fullscreen .game-close{pointer-events:auto;
+    text-shadow:0 1px 4px #000,0 0 8px #000}
   .reveal{transform:translateY(16px)}
   .reveal.in{transform:none; transition:transform .55s cubic-bezier(.16,1.2,.3,1)}
 
@@ -2601,6 +2615,10 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   var closeBtn=document.getElementById("game-close");
   if(!thumb||!stage||!caption||!closeBtn)return;
   var iframe=null;
+  var landscapePhone=window.matchMedia("(orientation: landscape) and (max-height: 600px)");
+  function syncGameFullscreen(){
+    document.body.classList.toggle("ner-game-fullscreen",!!iframe&&landscapePhone.matches);
+  }
   function pauseSiteMusic(){
     var audio=document.getElementById("audio");
     if(audio&&!audio.paused)audio.pause();
@@ -2638,12 +2656,14 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     thumb.hidden=true;
     thumb.setAttribute("aria-expanded","true");
     closeBtn.hidden=false;
+    syncGameFullscreen();
     try{iframe.focus({preventScroll:true});}catch(e){}
   }
   function closeGame(){
     if(!iframe)return;
     var old=iframe;
     iframe=null;
+    syncGameFullscreen();
     window.nerGameOpen=false;
     try{old.src="about:blank";}catch(e){}
     /* Restore the animated background (same debounced restore as a
@@ -2665,6 +2685,10 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   thumb.addEventListener("click",openGame);
   caption.addEventListener("click",openGame);
   closeBtn.addEventListener("click",closeGame);
+  if(landscapePhone.addEventListener)landscapePhone.addEventListener("change",syncGameFullscreen);
+  else if(landscapePhone.addListener)landscapePhone.addListener(syncGameFullscreen);
+  window.addEventListener("orientationchange",function(){setTimeout(syncGameFullscreen,60);});
+  window.addEventListener("resize",syncGameFullscreen);
 })();
 </script>
 </body>
