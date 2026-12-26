@@ -350,6 +350,34 @@
   #spec{flex:1 1 160px; min-width:0; max-width:460px; height:34px; margin-left:10px; display:block}
   @media (max-width:560px){ #spec{height:26px; flex-basis:110px; margin-left:4px} }
   .panel-body{padding:20px clamp(14px,3.5vw,26px) 24px}
+  /* ---------- game thumbnail (3:2 = game frame; tap-to-load replaces it in place) ---------- */
+  .game-frame{position:relative; width:100%; max-width:100%; aspect-ratio:3/2;
+    overflow:hidden; border:2px solid var(--line); background:#03070d}
+  .game-thumb{position:absolute; inset:0; display:block; width:100%; height:100%; padding:0;
+    overflow:hidden; border:0; background:#03070d; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent}
+  .game-thumb[hidden],.game-stage[hidden],.game-close[hidden]{display:none}
+  .game-thumb:focus-visible,.game-close:focus-visible{outline:3px solid var(--ice); outline-offset:3px}
+  .game-thumb img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+  .game-thumb-play{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:72px; height:72px; display:grid; place-items:center;
+    background:rgba(3,10,18,.66); border:2px solid var(--ice); border-radius:50%;
+    box-shadow:0 0 18px rgba(141,184,222,.55), inset 0 0 14px rgba(96,144,190,.40)}
+  .game-thumb-play::before{content:""; display:block; transform:translateX(4px);
+    border-top:14px solid transparent; border-bottom:14px solid transparent;
+    border-left:23px solid var(--pale); filter:drop-shadow(0 0 6px rgba(141,184,222,.8))}
+  .game-stage{position:absolute; inset:0; width:100%; height:100%; background:#03070d}
+  .game-stage iframe{position:absolute; inset:0; display:block; width:100%; height:100%;
+    max-width:100%; border:0; background:#03070d}
+  .game-actions{display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+    gap:8px 14px; margin:12px 0 0}
+  .game-thumb-caption{margin:0; text-align:center; font-family:"VT323",monospace;
+    font-size:20px; letter-spacing:.12em; text-transform:uppercase; color:var(--pale)}
+  .game-close{min-height:44px; padding:6px 14px; border:1px solid var(--ice);
+    background:rgba(3,10,18,.72); color:var(--pale); cursor:pointer;
+    font-family:"VT323",monospace; font-size:19px; letter-spacing:.1em; text-transform:uppercase;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+  .game-close:hover{border-color:var(--pale); color:#fff}
   .reveal{transform:translateY(16px)}
   .reveal.in{transform:none; transition:transform .55s cubic-bezier(.16,1.2,.3,1)}
 
@@ -1192,7 +1220,7 @@
     </div></div>
     <div class="hero-cta">
       <a class="btn btn-play" href="#roster"><span class="play-tri" aria-hidden="true"></span>Meet the roster</a>
-      <a class="btn btn-ghost" href="#player">Now playing ↓</a>
+      <a class="btn btn-ghost" href="#game">Play the game ↓</a>
     </div>
   </div>
 
@@ -1215,13 +1243,14 @@
 <nav class="nav" aria-label="Label page sections">
   <a class="brand" href="#top">Necessary Evil</a>
   <span class="nav-links">
-    <a href="#music-videos">Music Videos</a>
+    <a href="#game">Game</a>
     <a href="#roster">Roster</a>
-    <a href="#player">Player</a>
+    <a href="#music-videos">Music Videos</a>
     <a href="#about">About</a>
     <a href="#services">Hit Us Up</a>
     <a href="#top8">Top 8</a>
     <a href="#socials">Socials</a>
+    <a href="#player">Player</a>
   </span>
 </nav>
 <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
@@ -1231,47 +1260,40 @@
     <button class="nav-close" id="nav-close" type="button" aria-label="Close menu">&times;</button>
   </div>
   <nav class="nav-drawer-links">
-    <a href="#music-videos">Music Videos <span aria-hidden="true">&rsaquo;</span></a>
+    <a href="#game">Game <span aria-hidden="true">&rsaquo;</span></a>
     <a href="#roster">Roster <span aria-hidden="true">&rsaquo;</span></a>
-    <a href="#player">Player <span aria-hidden="true">&rsaquo;</span></a>
+    <a href="#music-videos">Music Videos <span aria-hidden="true">&rsaquo;</span></a>
     <a href="#about">About <span aria-hidden="true">&rsaquo;</span></a>
     <a href="#services">Hit Us Up <span aria-hidden="true">&rsaquo;</span></a>
     <a href="#top8">Top 8 <span aria-hidden="true">&rsaquo;</span></a>
     <a href="#socials">Socials <span aria-hidden="true">&rsaquo;</span></a>
+    <a href="#player">Player <span aria-hidden="true">&rsaquo;</span></a>
   </nav>
 </aside>
 
 <main class="wrap">
 
-  <!-- ============ NEWEST MUSIC VIDEOS ============ -->
-  <!-- YouTube playlist PLCnN5dsAxkm8 embedded in the CRT, click-to-play only
-       (no iframe/API loads until the facade is tapped, so no autoplay).
-       On play it shuffles and starts at a random video; adding videos to
-       the playlist on YouTube updates the TV automatically. Site music
-       pauses whenever the video plays (and vice versa) — never overlap. -->
-  <section class="panel reveal" id="music-videos" aria-labelledby="music-videos-h">
-    <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2></div>
+  <!-- ============ DEFEAT THE INDUSTRY (game) ============ -->
+  <!-- Approved v6 thumbnail. The hosted game is created only after a tap,
+       so its 6.4MB page never preloads with the website. -->
+  <section class="panel reveal" id="game" aria-labelledby="game-h">
+    <div class="panel-head"><h2 id="game-h">Defeat the Industry</h2><span class="tag">Click to play</span></div>
     <div class="panel-body">
-      <div class="mv-carousel">
-        <div class="mv-stage" id="mv-stage">
-          <div class="mv-slide active" data-artist="Necessary Evil Records" data-track="Music Videos">
-            <div class="mv-card">
-              <div class="mv-thumb is-placeholder" id="mv-screen">
-                <div id="mv-yt"></div>
-                <button type="button" class="mv-facade" id="mv-play-playlist" aria-label="Play the Necessary Evil Records YouTube playlist">
-                  <span class="mv-play" aria-hidden="true"></span>
-                </button>
-              </div>
-              <div class="mv-meta"><span class="mv-knobs" aria-hidden="true"><i></i><i></i></span><span>YouTube Playlist</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="mv-vcr is-empty" id="mv-vcr" aria-hidden="true">
-          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker"><span class="mv-tape-sticker-text" id="mv-tape-sticker-text"></span></span></div><div class="mv-deck-door"><span class="mv-door-grip"></span></div></div>
-          <div class="mv-vcr-side"><span>VCR</span><span class="mv-rec"></span></div>
-        </div>
+      <div class="game-frame" id="game-frame">
+        <button class="game-thumb" id="game-thumb" type="button"
+          aria-label="Click here to play Defeat the Industry" aria-describedby="game-thumb-caption"
+          aria-controls="game-stage" aria-expanded="false">
+          <img src="assets/defeat-the-industry-thumbnail.svg" width="1440" height="960"
+            alt="Defeat the Industry — the Necessary Evil Records crew facing Azazel in the mansion" />
+          <span class="game-thumb-play" aria-hidden="true"></span>
+        </button>
+        <div class="game-stage" id="game-stage" hidden></div>
       </div>
-      <p class="mv-count" id="mv-count" aria-live="polite">1 / 1</p>
+      <div class="game-actions">
+        <p class="game-thumb-caption" id="game-thumb-caption" aria-live="polite">Click here to play Defeat the Industry</p>
+        <button class="game-close" id="game-close" type="button" hidden
+          aria-label="Close Defeat the Industry and return to the thumbnail">Close game</button>
+      </div>
     </div>
   </section>
 
@@ -1365,54 +1387,35 @@
   </section>
 
 
-  <!-- ============ PLAYER ============ -->
-  <section class="panel reveal" id="player" aria-labelledby="player-h">
-    <div class="panel-head"><h2 id="player-h">♫ Now Playing</h2><canvas id="spec" width="320" height="36" aria-hidden="true"></canvas></div>
+  <!-- ============ NEWEST MUSIC VIDEOS ============ -->
+  <!-- YouTube playlist PLCnN5dsAxkm8 embedded in the CRT, click-to-play only
+       (no iframe/API loads until the facade is tapped, so no autoplay).
+       On play it shuffles and starts at a random video; adding videos to
+       the playlist on YouTube updates the TV automatically. Site music
+       pauses whenever the video plays (and vice versa) — never overlap. -->
+  <section class="panel reveal" id="music-videos" aria-labelledby="music-videos-h">
+    <div class="panel-head"><h2 id="music-videos-h">Newest Music Videos</h2></div>
     <div class="panel-body">
-      <div class="artist-chips" role="group" aria-label="Pick an artist">
-        <button type="button" class="chip" data-artist="marluxia" aria-pressed="true">Marluxia</button>
-        <button type="button" class="chip" data-artist="poorme" aria-pressed="false">poorME</button>
-        <button type="button" class="chip" data-artist="kid" aria-pressed="false">Kid Copacetic</button>
-        <button type="button" class="chip" data-artist="oliver" aria-pressed="false">Oliver Rourke</button>
-        <button type="button" class="chip" data-artist="scout" aria-pressed="false">Scout</button>
-      </div>
-      <div class="now" id="now-box">
-        <img class="now-photo" id="now-photo" loading="lazy" decoding="async" src="assets/img-dfa3a2e89a.svg" alt="Marluxia" />
-        <div class="now-text">
-          <small id="now-state">■ Ready — pick a track</small>
-          <strong id="now-title">quiet</strong>
-          <span class="now-artist" id="now-artist">Marluxia</span>
+      <div class="mv-carousel">
+        <div class="mv-stage" id="mv-stage">
+          <div class="mv-slide active" data-artist="Necessary Evil Records" data-track="Music Videos">
+            <div class="mv-card">
+              <div class="mv-thumb is-placeholder" id="mv-screen">
+                <div id="mv-yt"></div>
+                <button type="button" class="mv-facade" id="mv-play-playlist" aria-label="Play the Necessary Evil Records YouTube playlist">
+                  <span class="mv-play" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="mv-meta"><span class="mv-knobs" aria-hidden="true"><i></i><i></i></span><span>YouTube Playlist</span></div>
+            </div>
+          </div>
         </div>
-        <a class="presave-btn now-presave" id="now-presave" href="#" target="_blank" rel="noopener noreferrer" hidden>Pre-save new single ↗</a>
-      </div>
-      <ul class="tracks" id="track-list"></ul>
-      <div class="player-controls">
-        <button type="button" class="pbtn pbtn-play" id="btn-play">▶ Play</button>
-        <button type="button" class="pbtn pbtn-pause" id="btn-pause">❚❚ Pause</button>
-        <button type="button" class="pbtn pbtn-stop" id="btn-stop">■ Stop</button>
-      </div>
-      <div class="deck" id="deck">
-        <div class="deck-top">
-          <span><b id="deck-title">fix</b> · <span id="deck-artist">Marluxia</span></span>
-          <span class="deck-time"><span id="deck-cur">0:00</span> / <span id="deck-dur">0:30</span> preview</span>
+        <div class="mv-vcr is-empty" id="mv-vcr" aria-hidden="true">
+          <div class="mv-tape-bay"><div class="mv-tape"><span class="mv-tape-sticker" id="mv-tape-sticker"><span class="mv-tape-sticker-text" id="mv-tape-sticker-text"></span></span></div><div class="mv-deck-door"><span class="mv-door-grip"></span></div></div>
+          <div class="mv-vcr-side"><span>VCR</span><span class="mv-rec"></span></div>
         </div>
-        <button type="button" class="seek" id="seek" aria-label="Seek within preview">
-          <span class="seek-track" style="display:block"><span class="seek-fill" id="seek-fill"></span></span>
-        </button>
-        <audio id="audio" preload="none"></audio>
       </div>
-      <div class="player-foot">
-        <a class="btn btn-play" id="open-artist" href="https://open.spotify.com/artist/78TGAU3DMfpr7xDhiq8MUk" target="_blank" rel="noopener">Open Marluxia on Spotify ↗</a>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- ============ PRE-SAVE (hidden until links land — see PRESAVE_LINKS in script) ============ -->
-  <section class="panel reveal" id="presave" aria-labelledby="presave-h" hidden>
-    <div class="panel-head"><h2 id="presave-h">Pre-save</h2><span class="tag">Newest drops</span></div>
-    <div class="panel-body">
-      <div class="presave-list" id="presave-list"></div>
+      <p class="mv-count" id="mv-count" aria-live="polite">1 / 1</p>
     </div>
   </section>
 
@@ -1522,6 +1525,57 @@
       </div>
     </div>
   </section>
+  <!-- ============ PRE-SAVE (hidden until links land — see PRESAVE_LINKS in script) ============ -->
+  <section class="panel reveal" id="presave" aria-labelledby="presave-h" hidden>
+    <div class="panel-head"><h2 id="presave-h">Pre-save</h2><span class="tag">Newest drops</span></div>
+    <div class="panel-body">
+      <div class="presave-list" id="presave-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ PLAYER ============ -->
+  <section class="panel reveal" id="player" aria-labelledby="player-h">
+    <div class="panel-head"><h2 id="player-h">♫ Now Playing</h2><canvas id="spec" width="320" height="36" aria-hidden="true"></canvas></div>
+    <div class="panel-body">
+      <div class="artist-chips" role="group" aria-label="Pick an artist">
+        <button type="button" class="chip" data-artist="marluxia" aria-pressed="true">Marluxia</button>
+        <button type="button" class="chip" data-artist="poorme" aria-pressed="false">poorME</button>
+        <button type="button" class="chip" data-artist="kid" aria-pressed="false">Kid Copacetic</button>
+        <button type="button" class="chip" data-artist="oliver" aria-pressed="false">Oliver Rourke</button>
+        <button type="button" class="chip" data-artist="scout" aria-pressed="false">Scout</button>
+      </div>
+      <div class="now" id="now-box">
+        <img class="now-photo" id="now-photo" loading="lazy" decoding="async" src="assets/img-dfa3a2e89a.svg" alt="Marluxia" />
+        <div class="now-text">
+          <small id="now-state">■ Ready — pick a track</small>
+          <strong id="now-title">quiet</strong>
+          <span class="now-artist" id="now-artist">Marluxia</span>
+        </div>
+        <a class="presave-btn now-presave" id="now-presave" href="#" target="_blank" rel="noopener noreferrer" hidden>Pre-save new single ↗</a>
+      </div>
+      <ul class="tracks" id="track-list"></ul>
+      <div class="player-controls">
+        <button type="button" class="pbtn pbtn-play" id="btn-play">▶ Play</button>
+        <button type="button" class="pbtn pbtn-pause" id="btn-pause">❚❚ Pause</button>
+        <button type="button" class="pbtn pbtn-stop" id="btn-stop">■ Stop</button>
+      </div>
+      <div class="deck" id="deck">
+        <div class="deck-top">
+          <span><b id="deck-title">fix</b> · <span id="deck-artist">Marluxia</span></span>
+          <span class="deck-time"><span id="deck-cur">0:00</span> / <span id="deck-dur">0:30</span> preview</span>
+        </div>
+        <button type="button" class="seek" id="seek" aria-label="Seek within preview">
+          <span class="seek-track" style="display:block"><span class="seek-fill" id="seek-fill"></span></span>
+        </button>
+        <audio id="audio" preload="none"></audio>
+      </div>
+      <div class="player-foot">
+        <a class="btn btn-play" id="open-artist" href="https://open.spotify.com/artist/78TGAU3DMfpr7xDhiq8MUk" target="_blank" rel="noopener">Open Marluxia on Spotify ↗</a>
+      </div>
+    </div>
+  </section>
+
+
 </main>
 
 <footer>
@@ -1826,10 +1880,20 @@
     startAudio();
   }
   function startAudio() {
+    if (window.nerGameOpen) {
+      audio.pause();
+      setState("❚❚ Paused — game open", false);
+      return;
+    }
     var tr = currentTrack();
     loadCurrent();
     setState("▶ Loading…", false);
     resolvePreview(tr, function(src){
+      if (window.nerGameOpen) {
+        audio.pause();
+        setState("❚❚ Paused — game open", false);
+        return;
+      }
       if (currentTrack() !== tr) return;
       if (audio.getAttribute("src") !== src) audio.src = src;
       var pr = audio.play();
@@ -2301,6 +2365,14 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   }
   var resumeMusicAfterVideo=false, resumeTimer=null;
   window.__nerCancelMusicResume=function(){resumeMusicAfterVideo=false;cancelResumeTimer();};
+  window.nerPauseVideoForGame=function(){
+    resumeMusicAfterVideo=false;
+    cancelResumeTimer();
+    if(!ytPlayer||!ytPlayer.pauseVideo)return;
+    var st=null;
+    if(ytPlayer.getPlayerState){try{st=ytPlayer.getPlayerState();}catch(err){}}
+    if(st===1||st===3){try{ytPlayer.pauseVideo();}catch(err){}}
+  };
   function cancelResumeTimer(){if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}}
   function pauseSiteMusic(){
     cancelResumeTimer();
@@ -2309,6 +2381,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   }
   function resumeSiteMusic(){
     cancelResumeTimer();
+    if(window.nerGameOpen){resumeMusicAfterVideo=false;return;}
     if(!resumeMusicAfterVideo)return;
     resumeMusicAfterVideo=false;
     var a=document.getElementById("audio");
@@ -2362,7 +2435,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     if(window.nerDisarmFirstTap)window.nerDisarmFirstTap();
   }
   function startPlaylist(){
-    if(ytStarted)return;
+    if(window.nerGameOpen||ytStarted)return;
     ytStarted=true;
     chooseVideo();
     pauseSiteMusic();
@@ -2507,6 +2580,64 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
       io.observe(loop);
     } else loadVideo(loop,true);
   }
+})();
+</script>
+<script>
+/* Defeat the Industry tap-to-load: no iframe or game request exists until
+   the thumbnail is tapped. Closing removes the iframe, stopping its audio. */
+(function(){
+  var thumb=document.getElementById("game-thumb");
+  var stage=document.getElementById("game-stage");
+  var caption=document.getElementById("game-thumb-caption");
+  var closeBtn=document.getElementById("game-close");
+  if(!thumb||!stage||!caption||!closeBtn)return;
+  var iframe=null;
+  function pauseSiteMusic(){
+    var audio=document.getElementById("audio");
+    if(audio&&!audio.paused)audio.pause();
+  }
+  function openGame(){
+    if(iframe)return;
+    window.nerGameOpen=true;
+    if(window.nerDisarmFirstTap)window.nerDisarmFirstTap();
+    if(window.nerPauseVideoForGame)window.nerPauseVideoForGame();
+    pauseSiteMusic();
+    caption.textContent="Loading Defeat the Industry…";
+    iframe=document.createElement("iframe");
+    iframe.src="https://defeat-the-industry.pages.dev/";
+    iframe.title="Defeat the Industry game";
+    iframe.setAttribute("aria-label","Defeat the Industry game");
+    iframe.setAttribute("allow","autoplay; fullscreen; encrypted-media; picture-in-picture");
+    iframe.setAttribute("allowfullscreen","");
+    iframe.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+    iframe.setAttribute("scrolling","no");
+    iframe.addEventListener("load",function(){
+      if(iframe&&stage.contains(iframe))
+        caption.textContent="Defeat the Industry is playing";
+    });
+    stage.appendChild(iframe);
+    stage.hidden=false;
+    thumb.hidden=true;
+    thumb.setAttribute("aria-expanded","true");
+    closeBtn.hidden=false;
+    try{iframe.focus({preventScroll:true});}catch(e){}
+  }
+  function closeGame(){
+    if(!iframe)return;
+    var old=iframe;
+    iframe=null;
+    window.nerGameOpen=false;
+    try{old.src="about:blank";}catch(e){}
+    old.remove();
+    stage.hidden=true;
+    thumb.hidden=false;
+    thumb.setAttribute("aria-expanded","false");
+    closeBtn.hidden=true;
+    caption.textContent="Click here to play Defeat the Industry";
+    try{thumb.focus({preventScroll:true});}catch(e){}
+  }
+  thumb.addEventListener("click",openGame);
+  closeBtn.addEventListener("click",closeGame);
 })();
 </script>
 </body>
