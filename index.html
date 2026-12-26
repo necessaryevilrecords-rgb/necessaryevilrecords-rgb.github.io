@@ -397,6 +397,16 @@
     pointer-events:none}
   body.ner-game-fullscreen .game-close{pointer-events:auto;
     text-shadow:0 1px 4px #000,0 0 8px #000}
+  /* Real Fullscreen API state (where the browser allows it on rotate):
+     same isolated game-only layer as the scripted fallback. */
+  .game-section:fullscreen{background:#000}
+  .game-section:fullscreen .game-frame{width:100vw; height:100vh; height:100dvh;
+    max-width:none; aspect-ratio:auto; padding-top:0; background:#000}
+  .game-section:fullscreen .game-actions{position:absolute; left:0; right:0;
+    bottom:max(2px,env(safe-area-inset-bottom)); z-index:2; margin:0;
+    pointer-events:none}
+  .game-section:fullscreen .game-close{pointer-events:auto;
+    text-shadow:0 1px 4px #000,0 0 8px #000}
   .reveal{transform:translateY(16px)}
   .reveal.in{transform:none; transition:transform .55s cubic-bezier(.16,1.2,.3,1)}
 
@@ -2615,9 +2625,46 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   var closeBtn=document.getElementById("game-close");
   if(!thumb||!stage||!caption||!closeBtn)return;
   var iframe=null;
+  var section=document.getElementById("game");
   var landscapePhone=window.matchMedia("(orientation: landscape) and (max-height: 600px)");
+  var gameFullscreen=false;
+  /* Scripted game fullscreen: rotating an open game to landscape actively
+     puts the game itself fullscreen. Try the real Fullscreen API on the
+     game section where the browser allows it; iPhone Safari may reject
+     element fullscreen on rotate (no user gesture), so the pseudo-
+     fullscreen class is applied immediately either way and isolates only
+     the game filling the viewport. Portrait or close exits both. */
+  function enterGameFullscreen(){
+    if(gameFullscreen)return;
+    gameFullscreen=true;
+    document.body.classList.add("ner-game-fullscreen");
+    var el=section||stage;
+    try{
+      if(el&&!document.fullscreenElement&&!document.webkitFullscreenElement){
+        var req=el.requestFullscreen||el.webkitRequestFullscreen;
+        if(req){
+          var p=req.call(el);
+          if(p&&p.catch)p.catch(function(){});
+        }
+      }
+    }catch(e){}
+  }
+  function exitGameFullscreen(){
+    if(!gameFullscreen)return;
+    gameFullscreen=false;
+    document.body.classList.remove("ner-game-fullscreen");
+    try{
+      if(document.fullscreenElement&&document.exitFullscreen){
+        var p=document.exitFullscreen();
+        if(p&&p.catch)p.catch(function(){});
+      }else if(document.webkitFullscreenElement&&document.webkitExitFullscreen){
+        document.webkitExitFullscreen();
+      }
+    }catch(e){}
+  }
   function syncGameFullscreen(){
-    document.body.classList.toggle("ner-game-fullscreen",!!iframe&&landscapePhone.matches);
+    if(iframe&&landscapePhone.matches)enterGameFullscreen();
+    else exitGameFullscreen();
   }
   function pauseSiteMusic(){
     var audio=document.getElementById("audio");
