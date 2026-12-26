@@ -406,22 +406,22 @@
   body.ner-game-fullscreen{overflow:hidden}
   body.ner-game-fullscreen .game-section{position:fixed; inset:0; z-index:9999;
     margin:0; background:#000}
-  body.ner-game-fullscreen .game-frame{width:100vw; height:100vh; height:100dvh;
+  body.ner-game-fullscreen .game-frame{width:calc(100vw - 44px); height:100vh; height:100dvh;
     max-width:none; aspect-ratio:auto; padding-top:0; background:#000}
-  body.ner-game-fullscreen .game-actions{position:absolute; left:0; right:0;
-    bottom:max(2px,env(safe-area-inset-bottom)); z-index:2; margin:0;
+  body.ner-game-fullscreen .game-actions{position:absolute; top:0; right:0; bottom:0;
+    width:44px; z-index:2; margin:0; align-items:center; justify-content:center;
     pointer-events:none}
-  body.ner-game-fullscreen .game-close{pointer-events:auto;
+  body.ner-game-fullscreen .game-close{pointer-events:auto; writing-mode:vertical-rl;
     text-shadow:0 1px 4px #000,0 0 8px #000}
   /* Real Fullscreen API state (where the browser allows it on rotate):
      same isolated game-only layer as the scripted fallback. */
   .game-section:fullscreen{background:#000}
-  .game-section:fullscreen .game-frame{width:100vw; height:100vh; height:100dvh;
+  .game-section:fullscreen .game-frame{width:calc(100vw - 44px); height:100vh; height:100dvh;
     max-width:none; aspect-ratio:auto; padding-top:0; background:#000}
-  .game-section:fullscreen .game-actions{position:absolute; left:0; right:0;
-    bottom:max(2px,env(safe-area-inset-bottom)); z-index:2; margin:0;
+  .game-section:fullscreen .game-actions{position:absolute; top:0; right:0; bottom:0;
+    width:44px; z-index:2; margin:0; align-items:center; justify-content:center;
     pointer-events:none}
-  .game-section:fullscreen .game-close{pointer-events:auto;
+  .game-section:fullscreen .game-close{pointer-events:auto; writing-mode:vertical-rl;
     text-shadow:0 1px 4px #000,0 0 8px #000}
   .reveal{transform:translateY(16px)}
   .reveal.in{transform:none; transition:transform .55s cubic-bezier(.16,1.2,.3,1)}
