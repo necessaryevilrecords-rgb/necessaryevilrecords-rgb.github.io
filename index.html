@@ -2851,5 +2851,52 @@ if(d<=0){el.textContent="Out now";return}
 var days=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60,s=Math.floor(d/1e3)%60;
 el.textContent=days+"d "+h+"h "+m+"m "+s+"s";});}
 tick();setInterval(tick,1000);})();
-</script></body>
+</script><script>
+/* GA4 outbound + engagement tracking (added Dec 31, 2026, Seth authorized).
+   Delegated, passive, never prevents default: player/game/video untouched. */
+(function(){
+  function send(name,params){try{if(typeof gtag==="function")gtag("event",name,params);}catch(e){}}
+  function textOf(el){
+    var t=(el.getAttribute&&(el.getAttribute("aria-label")||el.getAttribute("title")))||"";
+    if(!t){var img=el.querySelector&&el.querySelector("img[alt]");if(img)t=img.getAttribute("alt")||"";}
+    if(!t)t=el.textContent||"";
+    return t.replace(/\s+/g," ").trim().slice(0,100);
+  }
+  function category(a,url){
+    var host=url.hostname.replace(/^www\./,"");
+    if(a.closest&&a.closest("#upcoming"))return "presave";
+    if(/push\.fm|ffm\.to|feature\.fm/.test(host))return "presave";
+    if(a.closest&&a.closest("#top8"))return "top8";
+    if(a.closest&&a.closest("#roster"))return "artist";
+    if(a.closest&&a.closest("#music-videos"))return "video";
+    if(/instagram\.com|tiktok\.com|youtube\.com|x\.com|twitter\.com|facebook\.com|twitch\.tv|linktr\.ee|open\.spotify\.com/.test(host))return "social";
+    if(url.protocol==="mailto:")return "contact";
+    return "other";
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(t.closest&&(t.closest("#game-thumb")||t.closest("#game-caption"))){
+      send("game_open",{game_name:"defeat_the_industry",link_text:textOf(t.closest("#game-thumb,#game-caption"))});
+      return;
+    }
+    if(t.closest&&t.closest("#mv-play-playlist")){
+      send("video_play",{video_source:"youtube_playlist",link_text:textOf(t.closest("#mv-play-playlist"))});
+      return;
+    }
+    var a=t.closest?t.closest("a[href]"):null;
+    if(!a)return;
+    var url;try{url=new URL(a.href,location.href);}catch(err){return;}
+    if(url.protocol!=="http:"&&url.protocol!=="https:"&&url.protocol!=="mailto:")return;
+    if(url.hostname===location.hostname)return;
+    send("outbound_click",{
+      link_url:url.href,
+      link_text:textOf(a),
+      link_domain:url.hostname,
+      category:category(a,url),
+      outbound:true
+    });
+  },{passive:true});
+})();
+</script>
+</body>
 </html>
