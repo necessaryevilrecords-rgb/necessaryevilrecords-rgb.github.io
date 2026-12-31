@@ -2473,10 +2473,17 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
   window.nerPauseVideoForGame=function(){
     resumeMusicAfterVideo=false;
     cancelResumeTimer();
-    if(!ytPlayer||!ytPlayer.pauseVideo)return;
+    if(!ytPlayer||!ytPlayer.pauseVideo)return false;
     var st=null;
     if(ytPlayer.getPlayerState){try{st=ytPlayer.getPlayerState();}catch(err){}}
-    if(st===1||st===3){try{ytPlayer.pauseVideo();}catch(err){}}
+    if(st===1||st===3){try{ytPlayer.pauseVideo();}catch(err){}return true;}
+    return false;
+  };
+  window.nerResumeVideoAfterGame=function(){
+    if(window.nerGameOpen||!ytPlayer||!ytPlayer.playVideo)return false;
+    cancelResumeTimer();
+    try{ytPlayer.playVideo();}catch(err){return false;}
+    return true;
   };
   function cancelResumeTimer(){if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}}
   function pauseSiteMusic(){
@@ -2740,16 +2747,21 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     if(iframe&&landscapePhone.matches)enterGameFullscreen();
     else exitGameFullscreen();
   }
+  var resumeAfterGame={music:false,video:false};
   function pauseSiteMusic(){
     var audio=document.getElementById("audio");
-    if(audio&&!audio.paused)audio.pause();
+    if(audio&&!audio.paused&&!audio.ended){audio.pause();return true;}
+    return false;
   }
   function openGame(){
     if(iframe)return;
     window.nerGameOpen=true;
     if(window.nerDisarmFirstTap)window.nerDisarmFirstTap();
-    if(window.nerPauseVideoForGame)window.nerPauseVideoForGame();
-    pauseSiteMusic();
+    /* Remember what was actually playing so close can resume that
+       one thing only — never music and video together. */
+    resumeAfterGame.video=window.nerPauseVideoForGame?!!window.nerPauseVideoForGame():false;
+    resumeAfterGame.music=pauseSiteMusic();
+    if(resumeAfterGame.video)resumeAfterGame.music=false;
     /* Everything else straight-pauses while the game plays: reuse the
        exact YouTube-playing background state (animated grunge loop
        fades to plain black/static and pauses) for the whole time the
@@ -2787,11 +2799,23 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
     syncGameFullscreen();
     window.nerGameOpen=false;
     try{old.src="about:blank";}catch(e){}
-    /* Restore the animated background (same debounced restore as a
-       video pause/end). Site music and the music video stay paused;
-       nothing auto-resumes over or after the game. */
-    if(window.__nerSetVideoPlaying)window.__nerSetVideoPlaying(false);
-    else document.body.classList.remove("yt-playing");
+    var resume=resumeAfterGame;
+    resumeAfterGame={music:false,video:false};
+    /* Resume only what was playing before the game opened. Video
+       keeps the black background state; otherwise restore the
+       animated background (same debounced restore as a video
+       pause/end). If neither was playing, everything stays paused. */
+    var videoResumed=false;
+    if(resume.video&&window.nerResumeVideoAfterGame)videoResumed=window.nerResumeVideoAfterGame();
+    if(window.__nerSetVideoPlaying)window.__nerSetVideoPlaying(videoResumed);
+    else if(!videoResumed)document.body.classList.remove("yt-playing");
+    if(!videoResumed&&resume.music){
+      var audio=document.getElementById("audio");
+      if(audio&&audio.paused&&!audio.ended){
+        var ap=audio.play();
+        if(ap&&ap.catch)ap.catch(function(){});
+      }
+    }
     var loop=document.getElementById("label-loop");
     if(loop&&loop.paused&&!reduced){loop.muted=true;var lp=loop.play();if(lp&&lp.catch)lp.catch(function(){});}
     old.remove();
