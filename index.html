@@ -446,15 +446,14 @@
   .artist h3 a:hover{color:var(--c)}
   .artist p{margin:0; color:var(--dim); font-size:14px; max-width:56ch}
   /* service logo icons under the name: 52px tap targets, wide spacing */
-  .artist .links{display:flex; flex-wrap:wrap; gap:14px; margin:9px 0 12px}
+  .artist .links{display:flex; flex-wrap:nowrap; gap:8px; margin:5px 0 9px}
   .artist .links a{display:inline-flex; align-items:center; justify-content:center;
-    width:52px; height:52px; padding:12px; box-sizing:border-box;
-    text-decoration:none; border:1px solid var(--line); background:rgba(255,255,255,.04);
+    width:38px; height:38px; padding:7px; box-sizing:border-box; flex:0 0 auto;
+    text-decoration:none; border:none; background:transparent;
     transition:transform .14s, border-color .14s, background .14s}
-  .artist .links a img{width:28px; height:28px; display:block; pointer-events:none}
-  .artist .links a:hover,.artist .links a:focus-visible{border-color:var(--c);
-    background:rgba(255,255,255,.10); transform:translateY(-2px)}
-  .artist .links a.main{border-color:var(--c); background:rgba(255,255,255,.08)}
+  .artist .links a img{width:24px; height:24px; display:block; pointer-events:none}
+  .artist .links a:hover,.artist .links a:focus-visible{background:transparent; transform:translateY(-2px)}
+  .artist .links a.main{background:transparent}
   .artist .arrow{font-family:"Anton",Impact,sans-serif; font-size:38px; color:var(--c);
     text-decoration:none; padding:10px 4px; transition:transform .16s}
   .artist:hover .arrow{transform:translateX(5px)}
@@ -904,8 +903,8 @@
     .artist .slot{font-size:17px; letter-spacing:.12em}
     .artist h3{font-size:31px; overflow-wrap:break-word}
     .artist p{font-size:14px; line-height:1.5}
-    .artist .links{gap:6px; margin-top:10px}
-    .artist .links a{min-height:44px; padding:8px 11px; font-size:17px}
+    .artist .links{gap:6px; margin-top:5px}
+    .artist .links a{width:36px; height:36px; min-height:36px; padding:6px}
     /* player */
     #spec{flex:1 1 90px; height:26px; margin-left:2px}
     .artist-chips{gap:6px; margin-bottom:14px}
@@ -997,8 +996,8 @@
     .artist .slot{font-size:16px}
     .artist h3{font-size:27px; margin:0 0 2px}
     .artist p{font-size:13.5px; line-height:1.45}
-    .artist .links{gap:5px; margin-top:8px}
-    .artist .links a{min-height:40px; padding:6px 9px; font-size:16px}
+    .artist .links{gap:5px; margin-top:4px}
+    .artist .links a{width:34px; height:34px; min-height:34px; padding:5px}
     #spec{height:22px}
     .artist-chips{gap:5px; margin-bottom:10px}
     .chip{flex:1 1 30%; min-height:42px; padding:6px 4px; font-size:14px}
@@ -1042,8 +1041,8 @@
       font-family:"VT323",monospace; font-size:22px; line-height:1; color:var(--c);
       transition:transform .2s ease; pointer-events:none}
     .artist.open::after{transform:rotate(180deg)}
-    .artist:not(.open) p,.artist:not(.open) .links{display:none}
-    .artist.open p,.artist.open .links{animation:artistIn .22s ease}
+    .artist:not(.open) p{display:none}
+    .artist.open p{animation:artistIn .22s ease}
     .artist h3{padding-right:26px}
   }
   @keyframes artistIn{from{opacity:0; transform:translateY(-3px)} to{opacity:1; transform:none}}
@@ -2297,7 +2296,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
       if(!mq.matches)return;
       var link=e.target.closest?e.target.closest("a"):null;
       /* links inside expanded box stay clickable; photo/name toggle instead of navigating */
-      if(link && c.classList.contains("open") && !link.classList.contains("photo") && !link.closest("h3"))return;
+      if(link && link.closest(".links"))return;
       if(link)e.preventDefault();
       toggle(c);
     });
