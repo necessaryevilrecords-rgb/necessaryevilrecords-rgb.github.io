@@ -2919,5 +2919,56 @@ tick();setInterval(tick,1000);})();
   },{passive:true});
 })();
 </script>
+<script>
+/* Nana and Hachi opens in a new tab: pause site music/video/background
+   while away, resume only what was playing when focus returns here. */
+(function(){
+  var link=document.querySelector("#nana-hachi-game .nh-link");
+  if(!link)return;
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var active=false,away=false,paused=false,resume={music:false,video:false};
+  function pauseSite(){
+    if(paused)return;paused=true;
+    var audio=document.getElementById("audio");
+    resume.video=window.nerPauseVideoForGame?!!window.nerPauseVideoForGame():false;
+    resume.music=!!(audio&&!audio.paused&&!audio.ended);
+    if(resume.music)audio.pause();
+    if(resume.video)resume.music=false;
+    if(window.__nerSetVideoPlaying)window.__nerSetVideoPlaying(true);
+    else{document.body.classList.add("yt-playing");var g=document.getElementById("grunge-bg");if(g&&!g.paused)g.pause();}
+    var loop=document.getElementById("label-loop");
+    if(loop&&!loop.paused)loop.pause();
+  }
+  function resumeSite(){
+    if(!active)return;
+    active=false;away=false;paused=false;
+    var r=resume;resume={music:false,video:false};
+    var videoResumed=false;
+    if(r.video&&window.nerResumeVideoAfterGame)videoResumed=window.nerResumeVideoAfterGame();
+    if(window.__nerSetVideoPlaying)window.__nerSetVideoPlaying(videoResumed);
+    else if(!videoResumed)document.body.classList.remove("yt-playing");
+    if(!videoResumed&&r.music){
+      var audio=document.getElementById("audio");
+      if(audio&&audio.paused&&!audio.ended){var p=audio.play();if(p&&p.catch)p.catch(function(){});}
+    }
+    var loop=document.getElementById("label-loop");
+    if(loop&&loop.paused&&!reduced){loop.muted=true;var lp=loop.play();if(lp&&lp.catch)lp.catch(function(){});}
+  }
+  link.addEventListener("click",function(){
+    if(active)return;
+    active=true;away=false;pauseSite();
+    /* Background-tab clicks (cmd/middle) never take focus away. */
+    setTimeout(function(){if(active&&!away&&!document.hidden&&document.hasFocus())resumeSite();},1200);
+  });
+  window.addEventListener("blur",function(){if(active){away=true;pauseSite();}});
+  document.addEventListener("visibilitychange",function(){
+    if(!active)return;
+    if(document.hidden){away=true;pauseSite();}
+    else if(away)resumeSite();
+  });
+  window.addEventListener("focus",function(){if(active&&away&&!document.hidden)resumeSite();});
+  window.addEventListener("pageshow",function(){if(active&&away&&!document.hidden)resumeSite();});
+})();
+</script>
 </body>
 </html>
