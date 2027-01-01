@@ -2022,7 +2022,14 @@
       if (currentTrack() !== tr) return;
       if (audio.getAttribute("src") !== src) audio.src = src;
       var pr = audio.play();
-      if (pr && pr.catch) pr.catch(function() {
+      if (pr && pr.catch) pr.catch(function(err) {
+        if (err && err.name === "NotAllowedError") {
+          /* Browser blocked autoplay (no gesture yet): stay Ready and
+             re-arm first-tap so the visitor's first tap starts it. */
+          setState("■ Ready — pick a track", false);
+          if (window.nerResetFirstTap) window.nerResetFirstTap();
+          return;
+        }
         setState("⚠ Preview didn't load — Open ↗ for the full song", false);
       });
     });
@@ -2306,14 +2313,40 @@
 })();
 </script>
 <script>
-/* First-tap shuffle: the first tap anywhere (that isn't a manual
-   control) starts the site music shuffled. Once the visitor picks the
-   video instead, this is disarmed for good — clicks elsewhere must
-   never start the music or stop the video. */
-(function(){var started=false;function go(e){if(started)return;if(window.nerVideoChosen||window.nerGameOpen){started=true;return;}var a=document.getElementById("audio");if(a&&!a.paused){started=true;return;}var t=e&&e.target;var manual=t&&t.closest&&t.closest(".track,.chip,.pbtn,.seek,a,button");if(manual)return;started=true;if(window.nerShuffleStart)window.nerShuffleStart();var b=document.getElementById("btn-play");if(b)b.click();}
+/* Autoplay + first-tap shuffle (Jan 1, 2027 fix): try to start the
+   shuffled music on load; browsers that block sound without a gesture
+   reject it and the first tap/click/key anywhere starts it instead —
+   including links, chips and roster cards. Only controls that make
+   their own choice are excluded: a track (plays itself), pause/stop,
+   seek, the video facade, and the games (they pause the site). The
+   opener is already random at load, so no re-roll on tap: re-rolling
+   could pick an uncached .b64 preview whose async fetch loses the
+   tap's user-activation on iOS and the play() gets rejected. */
+(function(){var started=false;
+function go(e){if(started)return;
+  if(window.nerVideoChosen||window.nerGameOpen){started=true;return;}
+  var a=document.getElementById("audio");
+  if(a&&!a.paused){started=true;return;}
+  var t=e&&e.target;
+  var manual=t&&t.closest&&t.closest(".track,#btn-pause,#btn-stop,.seek,#mv-play-playlist,.game-thumb,.game-thumb-caption,.game-close,#nana-hachi-game a");
+  if(manual)return;
+  started=true;
+  var b=document.getElementById("btn-play");if(b)b.click();}
 window.nerDisarmFirstTap=function(){started=true;};
-window.addEventListener("pointerdown",go);window.addEventListener("keydown",go);window.addEventListener("touchstart",go,{passive:true});
-window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoChosen){started=false;if(window.nerShuffleStart)window.nerShuffleStart();}});})();
+window.nerResetFirstTap=function(){started=false;};
+window.addEventListener("pointerdown",go);
+window.addEventListener("keydown",go);
+window.addEventListener("touchstart",go,{passive:true});
+window.addEventListener("pageshow",function(e){
+  if(e.persisted&&!window.nerVideoChosen){
+    started=false;
+    if(window.nerShuffleStart)window.nerShuffleStart();
+    go(null);
+  }});
+/* Autoplay attempt: succeeds where the browser allows it (returning
+   desktop visitors); rejection re-arms first-tap via startAudio. */
+go(null);
+})();
 </script>
 
 <script>
@@ -2342,12 +2375,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted&&!window.nerVideoC
       if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(c);}
     });
   });
-  /* card tap expands only — don't let it trigger first-tap shuffle autoplay */
-  ["pointerdown","touchstart"].forEach(function(ev){
-    window.addEventListener(ev,function(e){
-      if(mq.matches&&e.target.closest&&e.target.closest(".roster .artist"))e.stopPropagation();
-    },{capture:true,passive:true});
-  });
+  /* card tap expands and counts as the first tap for shuffle autoplay */
   if(mq.addEventListener)mq.addEventListener("change",sync);
   sync();
 })();
