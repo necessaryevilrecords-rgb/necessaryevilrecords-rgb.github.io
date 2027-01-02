@@ -1380,12 +1380,13 @@
   <section class="panel reveal" id="nana-hachi-game" aria-label="Nana and Hachi game">
     <style>
       #nana-hachi-game .nh-body{padding:14px clamp(14px,3.5vw,26px) 10px}
-      #nana-hachi-game .nh-link{display:block;-webkit-tap-highlight-color:transparent}
+      #nana-hachi-game .nh-link{display:block;text-decoration:none;-webkit-tap-highlight-color:transparent}
       #nana-hachi-game .nh-link img{display:block;width:100%;height:auto}
       #nana-hachi-game .nh-link:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
-      #nana-hachi-game .nh-caption{display:block;margin:0;padding:8px 12px 4px;text-align:center;
-        font-family:"VT323",monospace;font-size:22px;letter-spacing:.12em;
-        text-transform:uppercase;color:var(--pale)}
+      #nana-hachi-game .nh-caption{display:block;margin:0;padding:8px 4px 4px;text-align:center;
+        font-family:"VT323",monospace;font-size:clamp(12px,3.8vw,20px);letter-spacing:.06em;
+        text-transform:uppercase;color:var(--pale);white-space:nowrap;overflow:hidden;
+        text-decoration:none;border:0;background:none;box-shadow:none}
     </style>
     <div class="panel-body nh-body">
       <a class="nh-link" href="https://www.differentsounds.com/play/nana-and-hachi" target="_blank" rel="noopener noreferrer" aria-label="Play the Nana and Hachi game">
