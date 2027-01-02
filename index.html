@@ -2256,15 +2256,15 @@
      that artist's track is loaded; until then the button points at the
      artist's newest released single, and hides if they have none. ---- */
   var PRESAVE_LINKS = {
-    marluxia: "",
-    poorme: "",
+    marluxia: "https://push.fm/ps/marluxia-fix",
+    poorme: "https://push.fm/ps/poorme-who-dis",
     kid: "",
     oliver: "",
     scout: ""
   };
   var PRESAVE_TITLES = {
-    marluxia: "",
-    poorme: "",
+    marluxia: "fix \u2014 Jan 8",
+    poorme: "who dis \u2014 Jan 9",
     kid: "",
     oliver: "",
     scout: ""
@@ -2925,8 +2925,8 @@ tick();setInterval(tick,1000);})();
   }
   document.addEventListener("click",function(e){
     var t=e.target;
-    if(t.closest&&(t.closest("#game-thumb")||t.closest("#game-caption"))){
-      send("game_open",{game_name:"defeat_the_industry",link_text:textOf(t.closest("#game-thumb,#game-caption"))});
+    if(t.closest&&(t.closest("#game-thumb")||t.closest("#game-thumb-caption"))){
+      send("game_open",{game_name:"defeat_the_industry",link_text:textOf(t.closest("#game-thumb,#game-thumb-caption"))});
       return;
     }
     if(t.closest&&t.closest("#mv-play-playlist")){
@@ -2938,13 +2938,24 @@ tick();setInterval(tick,1000);})();
     var url;try{url=new URL(a.href,location.href);}catch(err){return;}
     if(url.protocol!=="http:"&&url.protocol!=="https:"&&url.protocol!=="mailto:")return;
     if(url.hostname===location.hostname)return;
-    send("outbound_click",{
+    var cat=category(a,url);
+    var q=new URLSearchParams(location.search);
+    var params={
       link_url:url.href,
       link_text:textOf(a),
       link_domain:url.hostname,
-      category:category(a,url),
+      category:cat,
+      community:q.get("utm_content")||"",
+      utm_source:q.get("utm_source")||"",
+      utm_medium:q.get("utm_medium")||"",
+      utm_campaign:q.get("utm_campaign")||"",
       outbound:true
-    });
+    };
+    /* Distinct key event for pre-saves; outbound_click retained for
+       category reporting. GA Enhanced Measurement outbound must be OFF
+       in GA admin or it duplicates outbound_click (admin setting). */
+    if(cat==="presave"||cat==="game")send("pre_save_click",params);
+    send("outbound_click",params);
   },{passive:true});
 })();
 </script>
